@@ -382,6 +382,8 @@
 </table>
 </div>
 
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="planet.js"></script>
 <script>
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const style = document.querySelector("style");
@@ -390,102 +392,6 @@ const classic = document.getElementById("classic");
 const scope = document.querySelector(".scope");
 const toast = document.querySelector(".toast");
 let site = "remastered";
-let visible = true;
-new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(scope);
-
-// Remastered: Tau Ceti IV in a fragment shader, oceans, clouds, colony lights, sun glint and atmosphere.
-const hd = document.getElementById("planet-hd");
-const gl = hd.getContext("webgl", { antialias: false, premultipliedAlpha: false });
-const fragment = `
-precision highp float;
-uniform vec2 res;
-uniform float t;
-uniform vec2 center;
-uniform vec2 sunPos;
-uniform float radius;
-float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float noise(vec3 x) {
-  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
-}
-float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 11.7; a *= 0.5; } return v; }
-vec3 spinY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
-void main() {
-  vec2 uv = (gl_FragCoord.xy - 0.5 * res) / res.y;
-  vec2 raw = uv;
-  uv -= center;
-  float R = radius, d = length(uv);
-  vec3 L = normalize(vec3(-0.62, 0.5, 0.6));
-  vec2 cell = floor(gl_FragCoord.xy / max(1.0, res.y / 420.0));
-  float star = step(0.9965, hash(vec3(cell, 3.0)));
-  vec3 col = star * vec3(0.55, 0.7, 0.75) * hash(vec3(cell, 7.0)) * smoothstep(R, R + 0.08, d);
-  vec2 ds = raw - sunPos;
-  col += vec3(1.0, 0.86, 0.62) * (0.0016 / (dot(ds, ds) + 0.0004));
-  col += vec3(1.0, 0.8, 0.55) * 0.5 * exp(-abs(ds.y) * 260.0) * exp(-abs(ds.x) * 5.0);
-  col += vec3(0.45, 0.75, 1.0) * 0.1 * exp(-length(ds) * 3.0);
-  if (d < R) {
-    vec3 n = vec3(uv / R, sqrt(1.0 - d * d / (R * R)));
-    vec3 p = spinY(n, t * 0.035);
-    float h = fbm(p * 2.1);
-    float land = smoothstep(0.54, 0.57, h);
-    vec3 ocean = mix(vec3(0.004, 0.035, 0.09), vec3(0.01, 0.2, 0.3), smoothstep(0.3, 0.5, h));
-    vec3 ground = mix(vec3(0.5, 0.4, 0.24), vec3(0.16, 0.3, 0.14), fbm(p * 7.0 + 3.0));
-    vec3 albedo = mix(ocean, ground, land);
-    albedo = mix(albedo, vec3(0.92, 0.96, 1.0), smoothstep(0.8, 0.9, abs(p.y) + 0.1 * fbm(p * 9.0)));
-    float cloud = smoothstep(0.46, 0.72, fbm(spinY(n, t * 0.05) * 4.0 + vec3(0.0, 0.0, t * 0.006)));
-    float lit = dot(n, L), dif = max(lit, 0.0);
-    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-    float glint = pow(max(dot(n, H), 0.0), 40.0) * (1.0 - land) * (1.0 - cloud * 0.8);
-    vec3 c = albedo * dif * 1.5 + glint * vec3(1.0, 0.88, 0.65) * 2.2;
-    c = mix(c, vec3(1.0, 0.98, 0.95) * (dif * 1.25 + 0.01), cloud * 0.9);
-    float night = smoothstep(0.08, -0.2, lit);
-    float city = land * (1.0 - cloud) * smoothstep(0.78, 0.95, noise(p * 90.0)) * smoothstep(0.5, 0.68, fbm(p * 10.0));
-    c += night * city * vec3(1.0, 0.68, 0.32) * 1.6;
-    float rim = pow(1.0 - n.z, 2.5);
-    c += rim * vec3(0.3, 0.72, 1.0) * (smoothstep(-0.25, 0.6, lit) * 1.8);
-    col = c;
-  } else {
-    vec2 dir = normalize(uv);
-    float side = max(dot(dir, normalize(L.xy)), 0.0);
-    float g = d - R;
-    col += vec3(0.32, 0.74, 1.0) * (exp(-g * 90.0) * (0.2 + 1.6 * side) + exp(-g * 14.0) * 0.25 * side);
-  }
-  col = 1.0 - exp(-col * 1.35);
-  gl_FragColor = vec4(col, 1.0);
-}`;
-
-let drawHD = () => {};
-if (gl) {
-  const shader = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); return s; };
-  const program = gl.createProgram();
-  gl.attachShader(program, shader(gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }"));
-  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragment));
-  gl.linkProgram(program);
-  if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const at = name => gl.getUniformLocation(program, name);
-    const res = at("res"), time = at("t"), center = at("center"), sunPos = at("sunPos"), radius = at("radius");
-    drawHD = seconds => {
-      const scale = Math.min(devicePixelRatio || 1, 1.5);
-      const w = Math.round(hd.clientWidth * scale), h = Math.round(hd.clientHeight * scale);
-      if (!w || !h) return;
-      if (hd.width !== w || hd.height !== h) { hd.width = w; hd.height = h; gl.viewport(0, 0, w, h); }
-      const aspect = w / h, wide = aspect > 1.1;
-      // On wide screens the planet sits right of the green card, the sun in the far corner
-      gl.uniform2f(center, wide ? 0.16 * aspect - 0.05 : 0, wide ? 0.06 : 0.02);
-      gl.uniform2f(sunPos, -0.5 * aspect + 0.1, 0.28);
-      gl.uniform1f(radius, Math.min(0.36, 0.4 * aspect));
-      gl.uniform2f(res, w, h);
-      gl.uniform1f(time, seconds);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-  }
-}
 
 // Classic: the same planet as plain text in a <pre>, like an ASCII banner from 1996.
 const ascii = document.getElementById("ascii");
@@ -586,21 +492,16 @@ function hideToast() { toast.classList.remove("on"); }
 toast.querySelector(".close").addEventListener("click", hideToast);
 setTimeout(() => { if (site === "remastered") toast.classList.add("on"); }, 1800);
 
-let lastAscii = 0, lastRot = 0;
-const rot = document.getElementById("rot");
+// Remastered draws Tau Ceti IV and the Marathon in planet.js; this loop only animates the Classic ASCII planet
+let lastAscii = 0;
 function render(now, force) {
-  const seconds = reduced ? 20 : now / 1000;
-  if (site === "remastered") {
-    drawHD(seconds);
-    if (force || now - lastRot > 100) { lastRot = now; rot.textContent = `Rot ${((seconds * 0.035 * 180 / Math.PI) % 360).toFixed(1).padStart(5, "0")}°`; }
-  }
+  if (site !== "classic") return;
   // Classic redraws at 8 steps a second, like an old terminal
-  else if (force || now - lastAscii > 125) { lastAscii = now; drawAscii(seconds * 0.035); }
+  if (force || now - lastAscii > 125) { lastAscii = now; drawAscii((reduced ? 20 : now / 1000) * 0.035); }
 }
-addEventListener("resize", () => render(performance.now(), true));
 render(0, true);
 if (!reduced) {
-  const loop = now => { requestAnimationFrame(loop); if (site === "classic" || visible) render(now, false); };
+  const loop = now => { requestAnimationFrame(loop); render(now, false); };
   requestAnimationFrame(loop);
 }
 
