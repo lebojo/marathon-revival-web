@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marathon Anniversary · le remake fan de la trilogie Marathon dans Godot</title>
+<meta name="description" data-i18n-attr="content:meta.description" content="Marathon (Bungie, 1994) reconstruit niveau par niveau dans Godot, en rendu Classic ou Remastered. Projet de fan gratuit, bientôt sur itch.io.">
+<link rel="canonical" href="https://lebojo.github.io/marathon-revival-web/">
+<link rel="alternate" hreflang="fr" href="https://lebojo.github.io/marathon-revival-web/?lang=fr">
+<link rel="alternate" hreflang="en" href="https://lebojo.github.io/marathon-revival-web/?lang=en">
+<link rel="alternate" hreflang="es" href="https://lebojo.github.io/marathon-revival-web/?lang=es">
+<link rel="alternate" hreflang="de" href="https://lebojo.github.io/marathon-revival-web/?lang=de">
+<link rel="alternate" hreflang="x-default" href="https://lebojo.github.io/marathon-revival-web/">
+<meta name="theme-color" content="#020605">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Marathon Anniversary">
+<meta property="og:url" content="https://lebojo.github.io/marathon-revival-web/">
+<meta property="og:title" data-i18n-attr="content:meta.title" content="Marathon Anniversary · le remake fan de la trilogie Marathon dans Godot">
+<meta property="og:description" data-i18n-attr="content:meta.description" content="Marathon (Bungie, 1994) reconstruit niveau par niveau dans Godot, en rendu Classic ou Remastered. Projet de fan gratuit, bientôt sur itch.io.">
+<meta property="og:image" content="https://lebojo.github.io/marathon-revival-web/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tau Ceti IV et le mot Marathon en vert, bientôt disponible">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="i18n.json" as="fetch" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Marathon Anniversary", "url": "https://lebojo.github.io/marathon-revival-web/", "description": "Marathon (Bungie, 1994) rebuilt level by level in Godot, with a Classic or Remastered renderer. A free fan project, coming soon to itch.io.", "genre": ["First-person shooter", "Science fiction"], "gamePlatform": ["macOS", "Windows", "iOS", "Android"], "operatingSystem": "macOS, Windows, iOS, Android", "applicationCategory": "Game", "inLanguage": ["fr", "en", "es", "de"], "isAccessibleForFree": true, "image": "https://lebojo.github.io/marathon-revival-web/og.png", "isBasedOn": {"@type": "VideoGame", "name": "Marathon", "datePublished": "1994", "publisher": {"@type": "Organization", "name": "Bungie"}}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Ink, green and amber come from the game's own terminal (Marathon/view/terminal_display.gd) */
+  :root {
+    --ink: #020605;
+    --panel: #06100e;
+    --raised: #0b1a17;
+    --hair: rgba(226, 248, 237, 0.12);
+    --text: #eef7f2;
+    --text-2: #a6c8bb;
+    --muted: #6f978a;
+    --green: #7dffb4;
+    --green-deep: #04110f;
+    --amber: #ffc573;
+    --display: "Archivo", "Arial Narrow", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --bar: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--ink); color: var(--text); scrollbar-color: var(--green) var(--ink); scroll-behavior: smooth; }
+  body { font: 400 15px/1.6 var(--mono); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  ::selection { background: var(--green); color: var(--green-deep); }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .caps { font: 500 11px/16px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+  .kbd { display: inline-grid; place-items: center; min-width: 32px; height: 20px; padding: 0 6px; border: 1px solid currentColor; font: 500 10px/1 var(--mono); letter-spacing: 0.06em; }
+
+  /* Top bar */
+  .bar { position: sticky; top: 0; z-index: 20; height: var(--bar); display: grid; grid-template-columns: var(--bar) auto 1fr auto auto; align-items: stretch; background: rgba(2, 6, 5, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hair); }
+  .mark { display: grid; place-items: center; background: var(--green); color: var(--green-deep); }
+  .name { display: flex; align-items: center; padding: 0 24px; border-right: 1px solid var(--hair); color: var(--text); }
+  .nav { display: flex; align-items: stretch; }
+  .nav a, .nav button { display: flex; align-items: center; gap: 10px; padding: 0 20px; color: var(--text-2); transition: color 160ms var(--ease), background-color 160ms var(--ease); }
+  .nav a:hover, .nav button:hover { color: var(--green); background: var(--panel); }
+  .itch { display: flex; align-items: center; gap: 12px; padding: 0 28px; min-width: 260px; justify-content: center; background: rgba(125, 255, 180, 0.1); color: var(--green); border-left: 1px solid var(--hair); }
+  .itch i { width: 8px; height: 8px; background: var(--green); }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lang { position: relative; display: flex; align-items: stretch; border-left: 1px solid var(--hair); }
+  .lang select { appearance: none; -webkit-appearance: none; height: 100%; padding: 0 48px 0 24px; background: transparent; border: 0; border-radius: 0; color: var(--text); font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+  .lang select:hover { background: var(--panel); color: var(--green); }
+  .lang select option { background: var(--ink); color: var(--text); }
+  .lang::after { content: ""; position: absolute; right: 24px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); color: var(--text-2); pointer-events: none; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1fr clamp(168px, 15vw, 232px); height: calc(100svh - var(--bar)); min-height: 620px; border-bottom: 1px solid var(--hair); }
+  .stage { position: relative; min-height: 0; }
+  .scope { position: absolute; inset: 0; overflow: hidden; background: #000; }
+  .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: absolute; color: var(--text-2); pointer-events: none; }
+  .hud-tl { top: 24px; left: 24px; }
+  .hud-tr { top: 24px; right: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+  .hud b { display: block; font-weight: 500; color: var(--text); }
+  .cross { position: absolute; width: 17px; height: 17px; color: rgba(226, 248, 237, 0.55); pointer-events: none; }
+  .cross::before, .cross::after { content: ""; position: absolute; background: currentColor; }
+  .cross::before { left: 8px; top: 0; width: 1px; height: 17px; }
+  .cross::after { top: 8px; left: 0; height: 1px; width: 17px; }
+
+  .card { position: absolute; left: 0; bottom: 0; width: min(600px, 100%); }
+  .card-main { background: var(--green); color: var(--green-deep); padding: 28px 28px 32px; }
+  .card h1 { font: 800 clamp(40px, 4.4vw, 64px)/0.9 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em; }
+  .card p { margin-top: 20px; font: 500 13px/20px var(--mono); text-transform: uppercase; letter-spacing: 0.02em; max-width: 46ch; }
+  .card-foot { display: grid; grid-template-columns: 1fr auto; background: var(--ink); color: var(--text); }
+  .card-foot > span { display: flex; align-items: center; gap: 12px; padding: 0 28px; height: 56px; }
+  .card-foot button { display: flex; align-items: center; gap: 12px; padding: 0 28px; height: 56px; background: var(--raised); color: var(--green); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+  .card-foot button:hover { background: var(--green); color: var(--green-deep); }
+
+  .spine { position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 28px 0; border-left: 1px solid var(--hair); background: var(--ink); color: var(--green); overflow: hidden; }
+  .barcode { width: 40px; height: 28px; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px); }
+  .spine-body { display: flex; gap: 16px; align-items: center; min-height: 0; padding: 24px 0; }
+  .wordmark { writing-mode: vertical-rl; font: 900 clamp(64px, min(11vw, calc((100svh - 254px) / 4.2)), 168px)/0.8 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap; }
+  .spine-meta { writing-mode: vertical-rl; color: var(--text-2); display: flex; gap: 24px; }
+  .spine-foot { color: var(--text-2); text-align: center; }
+
+  /* Ticker */
+  .ticker { overflow: hidden; background: var(--green); color: var(--green-deep); border-bottom: 1px solid var(--hair); }
+  .ticker-track { display: flex; width: max-content; animation: ticker 48s linear infinite; }
+  .ticker-track span { display: flex; align-items: center; height: 44px; padding-right: 48px; white-space: nowrap; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+
+  /* Sections */
+  .wrap { padding: 0 clamp(20px, 3vw, 40px); }
+  section { border-bottom: 1px solid var(--hair); }
+  .statement { padding: clamp(96px, 12vw, 176px) 0 clamp(64px, 8vw, 112px); }
+  .statement h2 { font: 800 clamp(44px, 7.6vw, 136px)/0.88 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.025em; text-wrap: balance; max-width: 14ch; }
+  .statement h2 span { display: block; color: var(--green); }
+  .eras { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(64px, 8vw, 112px); border-top: 1px solid var(--hair); }
+  .era { padding: 32px 40px 0 0; }
+  .era + .era { padding-left: 40px; border-left: 1px solid var(--hair); }
+  .era strong { display: block; font: 800 48px/1 var(--display); font-stretch: 125%; color: var(--green); margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+  .era p { color: var(--text-2); max-width: 46ch; }
+
+  .arrival { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(32px, 5vw, 80px); padding: clamp(80px, 10vw, 144px) 0; }
+  .arrival-head { position: sticky; top: calc(var(--bar) + 32px); align-self: start; }
+  .arrival-head h2 { font: 800 clamp(56px, 7vw, 112px)/0.86 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.03em; }
+  .arrival-head .caps { display: block; margin-top: 20px; color: var(--amber); }
+  .arrival-head p { margin-top: 24px; color: var(--text-2); max-width: 40ch; }
+  .sheet { border-top: 1px solid var(--green); }
+  .sheet .row { display: grid; grid-template-columns: 9rem 7rem 1fr; align-items: baseline; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--hair); transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
+  .sheet .row .caps { color: var(--muted); }
+  .sheet .row b { font: 800 44px/1 var(--display); font-stretch: 125%; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .sheet .row em { font-style: normal; color: var(--text-2); }
+  .sheet .row.wide { grid-template-columns: 9rem 1fr; }
+  .terminal.typing .row:not(.on) { opacity: 0; transform: translateY(12px); }
+
+  .trilogy { padding: clamp(80px, 10vw, 144px) 0; }
+  .trilogy ol { list-style: none; border-top: 1px solid var(--hair); }
+  .trilogy li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--hair); }
+  .trilogy .n { color: var(--muted); align-self: start; padding-top: 12px; }
+  .trilogy h3 { font: 800 clamp(36px, 6vw, 96px)/0.9 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.025em; color: var(--text-2); transition: color 200ms var(--ease); }
+  .trilogy li:first-child h3 { color: var(--text); }
+  .trilogy h3 + p { margin-top: 12px; color: var(--text-2); }
+  .tag { padding: 8px 14px; border: 1px solid var(--hair); color: var(--muted); white-space: nowrap; }
+  .tag.on { background: var(--green); border-color: var(--green); color: var(--green-deep); }
+
+  .end { background: var(--green); color: var(--green-deep); padding: clamp(64px, 8vw, 112px) clamp(20px, 3vw, 40px) 32px; }
+  .end h2 { font: 900 clamp(56px, 12.5vw, 232px)/0.82 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.035em; }
+  .end-foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; margin-top: clamp(48px, 6vw, 96px); padding-top: 20px; border-top: 1px solid rgba(4, 17, 15, 0.3); }
+  .end-foot p { max-width: 64ch; font-size: 13px; line-height: 20px; }
+
+  /* Toast */
+  .toast { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: grid; grid-template-columns: auto auto auto; align-items: stretch; background: var(--ink); border: 1px solid var(--green); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
+  .toast.on { opacity: 1; transform: none; pointer-events: auto; }
+  .toast p { display: flex; align-items: center; padding: 0 20px; color: var(--text); }
+  .toast .go { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 20px; background: var(--green); color: var(--green-deep); transition: background-color 160ms var(--ease); }
+  .toast .go:hover { background: #a6ffcd; }
+  .toast .close { width: 48px; display: grid; place-items: center; color: var(--text-2); border-left: 1px solid var(--hair); transition: color 160ms var(--ease); }
+  .toast .close:hover { color: var(--green); }
+
+  .reveal { animation: reveal 900ms var(--ease) both; }
+  .reveal-2 { animation-delay: 120ms; }
+  @keyframes reveal { from { clip-path: inset(0 0 100% 0); transform: translateY(16px); } to { clip-path: inset(0); transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .ticker-track, .reveal { animation: none; }
+    .sheet .row { transition: none; }
+  }
+
+  @media (max-width: 960px) {
+    .bar { grid-template-columns: var(--bar) 1fr auto; }
+    .name { display: none; }
+    .nav { justify-content: flex-end; }
+    .nav button { padding: 0 14px; border-left: 1px solid var(--hair); }
+    .lang select { padding: 0 36px 0 16px; }
+    .lang::after { right: 16px; }
+    .nav a, .itch { display: none; }
+    .hero { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 0; }
+    .spine { order: -1; grid-template-rows: auto; padding: 20px 20px 0; border-left: 0; justify-items: start; }
+    .barcode, .spine-meta, .spine-foot { display: none; }
+    .spine-body { padding: 0; }
+    .wordmark { writing-mode: horizontal-tb; font-size: 20vw; line-height: 0.82; }
+    .stage { display: flex; flex-direction: column; }
+    .scope { position: relative; inset: auto; height: 64svh; min-height: 400px; }
+    .card { position: static; width: 100%; }
+    .eras { grid-template-columns: 1fr; }
+    .era + .era { padding-left: 0; border-left: 0; border-top: 1px solid var(--hair); margin-top: 32px; }
+    .arrival { grid-template-columns: 1fr; }
+    .arrival-head { position: static; }
+    .sheet .row { grid-template-columns: 1fr auto; gap: 4px 16px; }
+    .sheet .row em { grid-column: 1 / -1; }
+    .sheet .row.wide { grid-template-columns: 1fr; }
+    .sheet .row b { font-size: 36px; }
+    .trilogy li { grid-template-columns: 40px 1fr; }
+    .trilogy .tag { grid-column: 2; justify-self: start; }
+    .end-foot { grid-template-columns: 1fr; }
+    .toast { left: 12px; right: 12px; bottom: 12px; grid-template-columns: 1fr auto auto; }
+    .toast p { padding: 0 16px; }
+    .toast .go .kbd { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="modern">
+  <header class="bar">
+    <a class="mark" href="#top" data-i18n-attr="aria-label:nav.home" aria-label="Marathon Anniversary, haut de page">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 2v18" stroke="currentColor" stroke-width="2"/></svg>
+    </a>
+    <span class="name caps">Marathon Anniversary</span>
+    <nav class="nav caps" data-i18n-attr="aria-label:nav.sections" aria-label="Sections">
+      <a href="#arrival">Arrival</a>
+      <a href="#trilogie" data-i18n="nav.trilogy">Trilogie</a>
+      <button type="button" data-mode="classic">Classic <span class="kbd">Tab</span></button>
+    </nav>
+    <span class="itch caps"><i aria-hidden="true"></i><span data-i18n="nav.itch">Itch.io · bientôt</span></span>
+    <label class="lang caps"><span class="sr" data-i18n="nav.lang">Langue</span><select data-lang><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="stage">
+        <div class="scope">
+          <canvas id="planet-hd" role="img" data-i18n-attr="aria-label:hero.planet" aria-label="Tau Ceti IV vue depuis l’orbite, éclairée par son soleil"></canvas>
+          <div class="hud hud-tl caps"><b>Tau Ceti IV</b><span data-i18n="hero.view">Vue orbitale</span></div>
+          <div class="hud hud-tr caps"><b id="rot">Rot 000.0°</b><span data-i18n="hero.render">Rendu remastered</span></div>
+          <span class="cross" style="left: 40%; top: 18%"></span>
+          <span class="cross" style="right: 8%; bottom: 22%"></span>
+        </div>
+        <div class="card">
+          <div class="card-main">
+            <h1 class="reveal" data-i18n="hero.title"><span class="sr">Marathon Anniversary · </span>Bientôt disponible</h1>
+            <p class="reveal reveal-2" data-i18n="hero.lede">Un projet de fan qui reconstruit la trilogie Marathon de 1994 dans Godot, niveau par niveau. Arrival se joue déjà, du sas jusqu’au téléporteur.</p>
+          </div>
+          <div class="card-foot caps">
+            <span data-i18n="hero.free">Gratuit sur itch.io</span>
+            <button type="button" data-mode="classic"><span data-i18n="hero.classic">Voir en Classic</span> <span class="kbd">Tab</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="spine" aria-hidden="true">
+        <span class="barcode"></span>
+        <div class="spine-body">
+          <span class="wordmark">Marathon</span>
+          <span class="spine-meta caps"><span>Anniversary</span><span data-i18n="spine.fan">Projet de fan</span><span>Godot 4.8</span></span>
+        </div>
+        <span class="spine-foot caps">1994<br>2026</span>
+      </div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span data-i18n="ticker">Arrival jouable / 253 secteurs / 23 ennemis / 12 hublots / 62 appliques / 2 rendus / Gratuit sur itch.io / Durandal et Infinity plus tard /&nbsp;</span>
+        <span data-i18n="ticker">Arrival jouable / 253 secteurs / 23 ennemis / 12 hublots / 62 appliques / 2 rendus / Gratuit sur itch.io / Durandal et Infinity plus tard /&nbsp;</span>
+      </div>
+    </div>
+
+    <section class="wrap">
+      <div class="statement">
+        <h2 data-i18n="statement.title">Pour ceux qui étaient là en 1994. <span>Et pour ceux qui arrivent en 2026.</span></h2>
+        <div class="eras">
+          <div class="era"><strong>1994</strong><p data-i18n="era.1994">Les niveaux d’origine, lus directement depuis les fichiers du jeu. La carte, les plateformes et les dégâts ne sont pas redessinés à la main.</p></div>
+          <div class="era"><strong>2026</strong><p data-i18n="era.2026">Un rendu Remastered avec le soleil qui entre par les hublots, des ombres dynamiques et des ennemis animés en 3D. Tab bascule de l’un à l’autre sans perdre une image.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="arrival">
+      <div class="arrival">
+        <div class="arrival-head">
+          <h2>Arrival</h2>
+          <span class="caps" data-i18n="arrival.tag">Niveau 0 · prototype jouable</span>
+          <p data-i18n="arrival.text">Le premier niveau de la trilogie, de bout en bout. Lire la console face au départ, traverser le sas, rejoindre le téléporteur de la salle de contrôle.</p>
+        </div>
+        <div class="sheet terminal">
+          <div class="row"><span class="caps" data-i18n="stat.sectors">Secteurs</span><b>253</b><em></em></div>
+          <div class="row"><span class="caps" data-i18n="stat.platforms">Plateformes</span><b>11</b><em></em></div>
+          <div class="row"><span class="caps" data-i18n="stat.enemies">Ennemis</span><b>23</b><em>19 Pfhor, 4 S’pht</em></div>
+          <div class="row"><span class="caps" data-i18n="stat.portholes">Hublots</span><b>12</b><em data-i18n="stat.portholesNote">Soleil et ombres dynamiques</em></div>
+          <div class="row"><span class="caps" data-i18n="stat.lights">Appliques</span><b>62</b><em></em></div>
+          <div class="row"><span class="caps" data-i18n="stat.renderers">Rendus</span><b>2</b><em>Classic, Remastered</em></div>
+          <div class="row wide"><span class="caps" data-i18n="stat.controls">Commandes</span><em data-i18n="stat.controlsNote">Clavier et souris, manette, tactile</em></div>
+          <div class="row wide"><span class="caps" data-i18n="stat.targets">Cibles</span><em>macOS, Windows, iOS, Android</em></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="trilogie">
+      <div class="trilogy">
+        <ol>
+          <li><span class="n caps">01</span><div><h3>Marathon</h3><p data-i18n="trilogy.first">Arrival d’abord, les niveaux suivants ensuite</p></div><span class="tag caps on" data-i18n="status.now">En cours</span></li>
+          <li><span class="n caps">02</span><div><h3>Durandal</h3></div><span class="tag caps" data-i18n="status.later">Plus tard</span></li>
+          <li><span class="n caps">03</span><div><h3>Infinity</h3></div><span class="tag caps" data-i18n="status.later">Plus tard</span></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="end">
+    <h2 data-i18n="end.title">Bientôt sur itch.io</h2>
+    <div class="end-foot">
+      <p data-i18n="end.legal">Projet de fan gratuit, sans lien avec Bungie. Marathon est une marque de Bungie. Textures de remplacement TTEP v7 de Tim Vogel, ciel Updated Starscape.</p>
+      <span class="caps">Marathon Anniversary · 2026</span>
+    </div>
+  </footer>
+
+  <div class="toast" role="status">
+    <p class="caps" data-i18n="toast.text">Ce site a aussi un mode Classic</p>
+    <button type="button" class="go caps" data-mode="classic"><span data-i18n="toast.try">Essayer</span> <span class="kbd">Tab</span></button>
+    <button type="button" class="close" data-i18n-attr="aria-label:toast.close" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  </div>
+</div>
+
+<!-- Classic: the same page as an early web site, plain HTML and no CSS at all -->
+<div id="classic" hidden>
+  <center>
+    <h1>MARATHON ANNIVERSARY</h1>
+    <p><b data-i18n="classic.soon">*** BIENTÔT DISPONIBLE ***</b></p>
+    <marquee data-i18n="classic.marquee">Bienvenue sur la page officieuse de Marathon Anniversary . . . Arrival se joue déjà du sas jusqu'au téléporteur . . . Durandal et Infinity plus tard . . .</marquee>
+    <pre id="ascii" data-i18n-attr="aria-label:classic.ascii" aria-label="Tau Ceti IV en caractères"></pre>
+    <p><i data-i18n="classic.caption">Tau Ceti IV, vue depuis l'orbite</i></p>
+    <p><button type="button" data-mode="remastered" data-i18n="classic.back">Passer en Remastered</button> <span data-i18n="classic.orTab">(ou appuie sur Tab)</span></p>
+    <p><span data-i18n="classic.lang">Langue :</span> <select data-lang><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></p>
+  </center>
+  <hr>
+  <h2 data-i18n="classic.project">Le projet</h2>
+  <p data-i18n="classic.projectText">Un projet de fan qui reprend la trilogie Marathon de 1994 niveau par niveau, dans <a href="https://godotengine.org">Godot</a>. Le premier, Arrival, se joue déjà du sas jusqu'au téléporteur, avec le rendu d'origine ou un rendu remastérisé.</p>
+  <h2 data-i18n="classic.arrival">Arrival, tel qu'il est aujourd'hui</h2>
+  <table border="1" cellpadding="4" cellspacing="0">
+    <tr><th align="left" data-i18n="stat.sectors">Secteurs</th><td align="right">253</td><td>&nbsp;</td></tr>
+    <tr><th align="left" data-i18n="stat.platforms">Plateformes</th><td align="right">11</td><td>&nbsp;</td></tr>
+    <tr><th align="left" data-i18n="stat.enemies">Ennemis</th><td align="right">23</td><td>19 Pfhor, 4 S'pht</td></tr>
+    <tr><th align="left" data-i18n="stat.portholes">Hublots</th><td align="right">12</td><td data-i18n="stat.portholesNote">Soleil et ombres dynamiques</td></tr>
+    <tr><th align="left" data-i18n="stat.lights">Appliques</th><td align="right">62</td><td>&nbsp;</td></tr>
+    <tr><th align="left" data-i18n="stat.renderers">Rendus</th><td align="right">2</td><td>Classic, Remastered</td></tr>
+    <tr><th align="left" data-i18n="stat.controls">Commandes</th><td colspan="2" data-i18n="stat.controlsNote">Clavier et souris, manette, tactile</td></tr>
+    <tr><th align="left" data-i18n="stat.targets">Cibles</th><td colspan="2">macOS, Windows, iOS, Android</td></tr>
+  </table>
+  <h2 data-i18n="classic.trilogy">La trilogie</h2>
+  <ol>
+    <li data-i18n="classic.t1"><b>Marathon</b> : en cours</li>
+    <li data-i18n="classic.t2">Marathon 2: Durandal : plus tard</li>
+    <li data-i18n="classic.t3">Marathon Infinity : plus tard</li>
+  </ol>
+  <hr>
+  <p><font size="2" data-i18n="classic.footer">Compteur de visites : en panne depuis 1997.<br>Meilleur rendu en 640 x 480, 256 couleurs.<br>Dernière mise à jour : 21/12/2026</font></p>
+  <address data-i18n="end.legal">Projet de fan sans lien avec Bungie. Marathon est une marque de Bungie. Textures de remplacement TTEP v7 de Tim Vogel, ciel Updated Starscape.</address>
+</div>
+
+<script>
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const style = document.querySelector("style");
+const modern = document.getElementById("modern");
+const classic = document.getElementById("classic");
+const scope = document.querySelector(".scope");
+const toast = document.querySelector(".toast");
+let site = "remastered";
+let visible = true;
+new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(scope);
+
+// Remastered: Tau Ceti IV in a fragment shader, oceans, clouds, colony lights, sun glint and atmosphere.
+const hd = document.getElementById("planet-hd");
+const gl = hd.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+const fragment = `
+precision highp float;
+uniform vec2 res;
+uniform float t;
+uniform vec2 center;
+uniform vec2 sunPos;
+uniform float radius;
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 11.7; a *= 0.5; } return v; }
+vec3 spinY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * res) / res.y;
+  vec2 raw = uv;
+  uv -= center;
+  float R = radius, d = length(uv);
+  vec3 L = normalize(vec3(-0.62, 0.5, 0.6));
+  vec2 cell = floor(gl_FragCoord.xy / max(1.0, res.y / 420.0));
+  float star = step(0.9965, hash(vec3(cell, 3.0)));
+  vec3 col = star * vec3(0.55, 0.7, 0.75) * hash(vec3(cell, 7.0)) * smoothstep(R, R + 0.08, d);
+  vec2 ds = raw - sunPos;
+  col += vec3(1.0, 0.86, 0.62) * (0.0016 / (dot(ds, ds) + 0.0004));
+  col += vec3(1.0, 0.8, 0.55) * 0.5 * exp(-abs(ds.y) * 260.0) * exp(-abs(ds.x) * 5.0);
+  col += vec3(0.45, 0.75, 1.0) * 0.1 * exp(-length(ds) * 3.0);
+  if (d < R) {
+    vec3 n = vec3(uv / R, sqrt(1.0 - d * d / (R * R)));
+    vec3 p = spinY(n, t * 0.035);
+    float h = fbm(p * 2.1);
+    float land = smoothstep(0.54, 0.57, h);
+    vec3 ocean = mix(vec3(0.004, 0.035, 0.09), vec3(0.01, 0.2, 0.3), smoothstep(0.3, 0.5, h));
+    vec3 ground = mix(vec3(0.5, 0.4, 0.24), vec3(0.16, 0.3, 0.14), fbm(p * 7.0 + 3.0));
+    vec3 albedo = mix(ocean, ground, land);
+    albedo = mix(albedo, vec3(0.92, 0.96, 1.0), smoothstep(0.8, 0.9, abs(p.y) + 0.1 * fbm(p * 9.0)));
+    float cloud = smoothstep(0.46, 0.72, fbm(spinY(n, t * 0.05) * 4.0 + vec3(0.0, 0.0, t * 0.006)));
+    float lit = dot(n, L), dif = max(lit, 0.0);
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+    float glint = pow(max(dot(n, H), 0.0), 40.0) * (1.0 - land) * (1.0 - cloud * 0.8);
+    vec3 c = albedo * dif * 1.5 + glint * vec3(1.0, 0.88, 0.65) * 2.2;
+    c = mix(c, vec3(1.0, 0.98, 0.95) * (dif * 1.25 + 0.01), cloud * 0.9);
+    float night = smoothstep(0.08, -0.2, lit);
+    float city = land * (1.0 - cloud) * smoothstep(0.78, 0.95, noise(p * 90.0)) * smoothstep(0.5, 0.68, fbm(p * 10.0));
+    c += night * city * vec3(1.0, 0.68, 0.32) * 1.6;
+    float rim = pow(1.0 - n.z, 2.5);
+    c += rim * vec3(0.3, 0.72, 1.0) * (smoothstep(-0.25, 0.6, lit) * 1.8);
+    col = c;
+  } else {
+    vec2 dir = normalize(uv);
+    float side = max(dot(dir, normalize(L.xy)), 0.0);
+    float g = d - R;
+    col += vec3(0.32, 0.74, 1.0) * (exp(-g * 90.0) * (0.2 + 1.6 * side) + exp(-g * 14.0) * 0.25 * side);
+  }
+  col = 1.0 - exp(-col * 1.35);
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+let drawHD = () => {};
+if (gl) {
+  const shader = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); return s; };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }"));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragment));
+  gl.linkProgram(program);
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const at = name => gl.getUniformLocation(program, name);
+    const res = at("res"), time = at("t"), center = at("center"), sunPos = at("sunPos"), radius = at("radius");
+    drawHD = seconds => {
+      const scale = Math.min(devicePixelRatio || 1, 1.5);
+      const w = Math.round(hd.clientWidth * scale), h = Math.round(hd.clientHeight * scale);
+      if (!w || !h) return;
+      if (hd.width !== w || hd.height !== h) { hd.width = w; hd.height = h; gl.viewport(0, 0, w, h); }
+      const aspect = w / h, wide = aspect > 1.1;
+      // On wide screens the planet sits right of the green card, the sun in the far corner
+      gl.uniform2f(center, wide ? 0.16 * aspect - 0.05 : 0, wide ? 0.06 : 0.02);
+      gl.uniform2f(sunPos, -0.5 * aspect + 0.1, 0.28);
+      gl.uniform1f(radius, Math.min(0.36, 0.4 * aspect));
+      gl.uniform2f(res, w, h);
+      gl.uniform1f(time, seconds);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+  }
+}
+
+// Classic: the same planet as plain text in a <pre>, like an ASCII banner from 1996.
+const ascii = document.getElementById("ascii");
+const terrain = (lon, lat) => 0.5 + 0.25 * Math.sin(lon * 3 + Math.sin(lat * 5) * 1.6) + 0.15 * Math.sin(lon * 7 - lat * 4) + 0.1 * Math.sin(lat * 11 + lon);
+function drawAscii(spin) {
+  const cols = 56, rows = 26, chars = " .:-=+*#%@", L = [-0.6, -0.45, 0.66];
+  let out = "";
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const dx = (x + 0.5 - cols / 2) / (rows * 0.9), dy = (y + 0.5 - rows / 2) / (rows * 0.45), d = dx * dx + dy * dy;
+      let b = 0;
+      if (d <= 1) {
+        const dz = Math.sqrt(1 - d);
+        const lambert = Math.max(0, dx * L[0] + dy * L[1] + dz * L[2]);
+        b = Math.pow(lambert, 0.8) * (0.55 + 0.6 * terrain(Math.atan2(dx, dz) + spin, Math.asin(dy)));
+      }
+      out += chars[Math.max(0, Math.min(9, Math.round(b * 9)))];
+    }
+    out += "\n";
+  }
+  ascii.textContent = out;
+}
+
+// Translations live in i18n.json, one block per language. The HTML carries French so the page still reads without it.
+const LANGS = ["fr", "en", "es", "de"];
+let strings = { "meta.title": document.title, "meta.titleClassic": "MARATHON ANNIVERSARY - Bienvenue" };
+let dictionary = null;
+function preferredLang() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (LANGS.includes(asked)) return asked;
+  const saved = localStorage.getItem("lang");
+  if (LANGS.includes(saved)) return saved;
+  for (const tag of navigator.languages || [navigator.language]) {
+    const code = (tag || "").slice(0, 2).toLowerCase();
+    if (LANGS.includes(code)) return code;
+  }
+  return "en";
+}
+async function setLang(lang) {
+  if (!dictionary) {
+    try { dictionary = await (await fetch("i18n.json")).json(); }
+    catch { return; } // shortcut: opened from file:// the fetch fails and the page stays in French, serve it over http
+  }
+  strings = dictionary[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const text = strings[el.dataset.i18n]; if (text != null) el.innerHTML = text; });
+  document.querySelectorAll("[data-i18n-attr]").forEach(el => el.dataset.i18nAttr.split(";").forEach(pair => {
+    const [attr, key] = pair.split(":");
+    if (strings[key] != null) el.setAttribute(attr, strings[key]);
+  }));
+  document.querySelectorAll("[data-lang]").forEach(select => (select.value = lang));
+  document.title = strings[site === "classic" ? "meta.titleClassic" : "meta.title"];
+  // The bare URL stays canonical for x-default; only an explicit ?lang= points the canonical at that language
+  if (new URLSearchParams(location.search).has("lang")) document.querySelector('link[rel="canonical"]').href = `${location.origin}${location.pathname}?lang=${lang}`;
+}
+document.querySelectorAll("[data-lang]").forEach(select => select.addEventListener("change", () => {
+  localStorage.setItem("lang", select.value);
+  const url = new URL(location.href);
+  url.searchParams.set("lang", select.value);
+  history.replaceState(null, "", url);
+  setLang(select.value);
+  select.blur(); // hand Tab back to the Classic switch
+}));
+setLang(preferredLang());
+
+function setSite(next) {
+  site = next;
+  const isClassic = site === "classic";
+  style.disabled = isClassic;
+  modern.hidden = isClassic;
+  classic.hidden = !isClassic;
+  document.body.bgColor = isClassic ? "#c0c0c0" : "";
+  document.title = strings[isClassic ? "meta.titleClassic" : "meta.title"];
+  const marquee = classic.querySelector("marquee");
+  if (marquee && reduced) marquee.stop();
+  hideToast();
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  scrollTo(0, 0);
+  render(performance.now(), true);
+}
+document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
+  if (button.dataset.mode !== site) setSite(button.dataset.mode);
+}));
+
+// Tab flips the whole site, like in the game. Only while nothing has focus, so keyboard navigation still works with Shift+Tab or once an element is focused.
+addEventListener("keydown", event => {
+  if (event.key !== "Tab" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (document.activeElement && document.activeElement !== document.body) return;
+  event.preventDefault();
+  setSite(site === "classic" ? "remastered" : "classic");
+});
+
+function hideToast() { toast.classList.remove("on"); }
+toast.querySelector(".close").addEventListener("click", hideToast);
+setTimeout(() => { if (site === "remastered") toast.classList.add("on"); }, 1800);
+
+let lastAscii = 0, lastRot = 0;
+const rot = document.getElementById("rot");
+function render(now, force) {
+  const seconds = reduced ? 20 : now / 1000;
+  if (site === "remastered") {
+    drawHD(seconds);
+    if (force || now - lastRot > 100) { lastRot = now; rot.textContent = `Rot ${((seconds * 0.035 * 180 / Math.PI) % 360).toFixed(1).padStart(5, "0")}°`; }
+  }
+  // Classic redraws at 8 steps a second, like an old terminal
+  else if (force || now - lastAscii > 125) { lastAscii = now; drawAscii(seconds * 0.035); }
+}
+addEventListener("resize", () => render(performance.now(), true));
+render(0, true);
+if (!reduced) {
+  const loop = now => { requestAnimationFrame(loop); if (site === "classic" || visible) render(now, false); };
+  requestAnimationFrame(loop);
+}
+
+// The status block prints line by line the first time it scrolls into view.
+const terminal = document.querySelector(".terminal");
+const rows = terminal.querySelectorAll(".row");
+if (!reduced) terminal.classList.add("typing");
+if (!reduced) new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  rows.forEach((row, i) => setTimeout(() => row.classList.add("on"), 80 + i * 60));
+}, { threshold: 0.4 }).observe(terminal);
+
+</script>
+</body>
+</html>
