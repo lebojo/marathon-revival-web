@@ -318,38 +318,68 @@
 
 <!-- Classic: the same page as an early web site, plain HTML and no CSS at all -->
 <div id="classic" hidden>
-  <center>
-    <h1>MARATHON ANNIVERSARY</h1>
-    <p><b data-i18n="classic.soon">*** BIENTÔT DISPONIBLE ***</b></p>
+<table width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+  <td width="25%" valign="top" bgcolor="#ffffff">
+    <center>
+    <br>
+    <font size="6" color="#333333">Marathon<br>Anniversary</font>
+    <p><a href="#c-projet"><font color="#000080" data-i18n="classic.project">Le projet</font></a></p>
+    <p><a href="#c-arrival"><font color="#000080">Arrival</font></a></p>
+    <p><a href="#c-trilogie"><font color="#000080" data-i18n="classic.trilogy">La trilogie</font></a></p>
+    <p><button type="button" data-mode="remastered" data-i18n="classic.back">Passer en Remastered</button><br><font size="1" color="#333333" data-i18n="classic.orTab">(ou appuie sur Tab)</font></p>
+    <p><font size="2" color="#333333" data-i18n="classic.lang">Langue :</font><br><select data-lang><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></p>
+    <p><font size="4" color="#555555" data-i18n="classic.news">Quoi de neuf</font><br>
+    <font size="1"><font color="#880000" data-i18n="classic.month">Déc 2026</font><br><font color="#000080" data-i18n="classic.newsItem">Site en ligne</font></font></p>
+    <br>
+    </center>
+  </td>
+  <td width="6" bgcolor="#a0a0a0"><font size="1">&nbsp;</font></td>
+  <td valign="top" bgcolor="#000000">
+    <center>
+    <br>
+    <font size="7" face="Impact, Arial Narrow, sans-serif" color="#dddddd">MARATHON ANNIVERSARY</font>
+    <p><font size="4" color="#ffffff" data-i18n="classic.tagline">Lu octet par octet depuis les fichiers de 1994<br>et reconstruit dans Godot</font></p>
+    <hr width="40%" noshade size="2">
+    <p><font size="4" color="#7fff7f"><b data-i18n="classic.soon">*** BIENTÔT DISPONIBLE ***</b></font><br><font color="#ffffff" data-i18n="classic.free">[ Gratuit sur itch.io ]</font></p>
+    <hr width="56%" noshade size="2">
+    <p><font size="4" color="#ffffff"><span data-i18n="classic.created">Créé le 21 décembre 2026</span><br><span data-i18n="classic.counter">Vous êtes le visiteur numéro</span><br><tt>[0][0][0][0][0][0][0]</tt><br><font size="2" data-i18n="classic.counterBroken">(compteur en panne depuis 1997)</font></font></p>
+    <hr width="40%" noshade size="2">
+    <pre><font color="#7fff7f" id="ascii" data-i18n-attr="aria-label:classic.ascii" aria-label="Tau Ceti IV en caractères"></font></pre>
+    <p><font color="#ffffff"><i data-i18n="classic.caption">Tau Ceti IV, vue depuis l'orbite</i></font></p>
     <marquee data-i18n="classic.marquee">Bienvenue sur la page officieuse de Marathon Anniversary . . . Arrival se joue déjà du sas jusqu'au téléporteur . . . Durandal et Infinity plus tard . . .</marquee>
-    <pre id="ascii" data-i18n-attr="aria-label:classic.ascii" aria-label="Tau Ceti IV en caractères"></pre>
-    <p><i data-i18n="classic.caption">Tau Ceti IV, vue depuis l'orbite</i></p>
-    <p><button type="button" data-mode="remastered" data-i18n="classic.back">Passer en Remastered</button> <span data-i18n="classic.orTab">(ou appuie sur Tab)</span></p>
-    <p><span data-i18n="classic.lang">Langue :</span> <select data-lang><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></p>
-  </center>
-  <hr>
-  <h2 data-i18n="classic.project">Le projet</h2>
-  <p data-i18n="classic.projectText">Un projet de fan qui reprend la trilogie Marathon de 1994 niveau par niveau, dans <a href="https://godotengine.org">Godot</a>. Le premier, Arrival, se joue déjà du sas jusqu'au téléporteur, avec le rendu d'origine ou un rendu remastérisé.</p>
-  <h2 data-i18n="classic.arrival">Arrival, tel qu'il est aujourd'hui</h2>
-  <table border="1" cellpadding="4" cellspacing="0">
-    <tr><th align="left" data-i18n="stat.sectors">Secteurs</th><td align="right">253</td><td>&nbsp;</td></tr>
-    <tr><th align="left" data-i18n="stat.platforms">Plateformes</th><td align="right">11</td><td>&nbsp;</td></tr>
-    <tr><th align="left" data-i18n="stat.enemies">Ennemis</th><td align="right">23</td><td>19 Pfhor, 4 S'pht</td></tr>
-    <tr><th align="left" data-i18n="stat.portholes">Hublots</th><td align="right">12</td><td data-i18n="stat.portholesNote">Soleil et ombres dynamiques</td></tr>
-    <tr><th align="left" data-i18n="stat.lights">Appliques</th><td align="right">62</td><td>&nbsp;</td></tr>
-    <tr><th align="left" data-i18n="stat.renderers">Rendus</th><td align="right">2</td><td>Classic, Remastered</td></tr>
-    <tr><th align="left" data-i18n="stat.controls">Commandes</th><td colspan="2" data-i18n="stat.controlsNote">Clavier et souris, manette, tactile</td></tr>
-    <tr><th align="left" data-i18n="stat.targets">Cibles</th><td colspan="2">macOS, Windows, iOS, Android</td></tr>
-  </table>
-  <h2 data-i18n="classic.trilogy">La trilogie</h2>
-  <ol>
-    <li data-i18n="classic.t1"><b>Marathon</b> : en cours</li>
-    <li data-i18n="classic.t2">Marathon 2: Durandal : plus tard</li>
-    <li data-i18n="classic.t3">Marathon Infinity : plus tard</li>
-  </ol>
-  <hr>
-  <p><font size="2" data-i18n="classic.footer">Compteur de visites : en panne depuis 1997.<br>Meilleur rendu en 640 x 480, 256 couleurs.<br>Dernière mise à jour : 21/12/2026</font></p>
-  <address data-i18n="end.legal">Projet de fan sans lien avec Bungie. Marathon est une marque de Bungie. Textures de remplacement TTEP v7 de Tim Vogel, ciel Updated Starscape.</address>
+    <hr width="80%">
+    </center>
+    <blockquote>
+    <font color="#ffffff">
+    <a name="c-projet"></a><h2><font color="#7fff7f" data-i18n="classic.project">Le projet</font></h2>
+    <p data-i18n="classic.projectText">Un projet de fan qui reprend la trilogie Marathon de 1994 niveau par niveau, dans <a href="https://godotengine.org">Godot</a>. Le premier, Arrival, se joue déjà du sas jusqu'au téléporteur, avec le rendu d'origine ou un rendu remastérisé.</p>
+    <a name="c-arrival"></a><h2><font color="#7fff7f" data-i18n="classic.arrival">Arrival, tel qu'il est aujourd'hui</font></h2>
+    <table border="1" cellpadding="4" cellspacing="0" bordercolor="#7fff7f">
+      <tr><th align="left" data-i18n="stat.sectors">Secteurs</th><td align="right">253</td><td>&nbsp;</td></tr>
+      <tr><th align="left" data-i18n="stat.platforms">Plateformes</th><td align="right">11</td><td>&nbsp;</td></tr>
+      <tr><th align="left" data-i18n="stat.enemies">Ennemis</th><td align="right">23</td><td>19 Pfhor, 4 S'pht</td></tr>
+      <tr><th align="left" data-i18n="stat.portholes">Hublots</th><td align="right">12</td><td data-i18n="stat.portholesNote">Soleil et ombres dynamiques</td></tr>
+      <tr><th align="left" data-i18n="stat.lights">Appliques</th><td align="right">62</td><td>&nbsp;</td></tr>
+      <tr><th align="left" data-i18n="stat.renderers">Rendus</th><td align="right">2</td><td>Classic, Remastered</td></tr>
+      <tr><th align="left" data-i18n="stat.controls">Commandes</th><td colspan="2" data-i18n="stat.controlsNote">Clavier et souris, manette, tactile</td></tr>
+      <tr><th align="left" data-i18n="stat.targets">Cibles</th><td colspan="2">macOS, Windows, iOS, Android</td></tr>
+    </table>
+    <a name="c-trilogie"></a><h2><font color="#7fff7f" data-i18n="classic.trilogy">La trilogie</font></h2>
+    <ol>
+      <li data-i18n="classic.t1"><b>Marathon</b> : en cours</li>
+      <li data-i18n="classic.t2">Marathon 2: Durandal : plus tard</li>
+      <li data-i18n="classic.t3">Marathon Infinity : plus tard</li>
+    </ol>
+    <hr>
+    <p><font size="2" data-i18n="classic.footer">Meilleur rendu avec Netscape Navigator en 640 x 480, 256 couleurs.</font></p>
+    <address data-i18n="end.legal">Projet de fan gratuit, sans lien avec Bungie. Marathon est une marque de Bungie. Textures de remplacement TTEP v7 de Tim Vogel, ciel Updated Starscape.</address>
+    <br>
+    </font>
+    </blockquote>
+  </td>
+</tr>
+</table>
 </div>
 
 <script>
@@ -527,7 +557,11 @@ function setSite(next) {
   style.disabled = isClassic;
   modern.hidden = isClassic;
   classic.hidden = !isClassic;
-  document.body.bgColor = isClassic ? "#c0c0c0" : "";
+  // Era colors and zero margins live in body attributes, so the Classic page stays free of CSS
+  document.querySelector('meta[name="color-scheme"]').content = isClassic ? "light" : "dark";
+  const era = { bgColor: "#000000", text: "#ffffff", link: "#00ffff", vLink: "#00ff00", aLink: "#ff0011" };
+  for (const [key, value] of Object.entries(era)) document.body[key] = isClassic ? value : "";
+  for (const attr of ["marginwidth", "marginheight", "leftmargin", "topmargin"]) isClassic ? document.body.setAttribute(attr, "0") : document.body.removeAttribute(attr);
   document.title = strings[isClassic ? "meta.titleClassic" : "meta.title"];
   const marquee = classic.querySelector("marquee");
   if (marquee && reduced) marquee.stop();

@@ -54,7 +54,15 @@
     "classic.t1": "<b>Marathon</b> : en cours",
     "classic.t2": "Marathon 2: Durandal : plus tard",
     "classic.t3": "Marathon Infinity : plus tard",
-    "classic.footer": "Compteur de visites : en panne depuis 1997.<br>Meilleur rendu en 640 x 480, 256 couleurs.<br>Dernière mise à jour : 21/12/2026"
+    "classic.footer": "Meilleur rendu avec Netscape Navigator en 640 x 480, 256 couleurs.",
+    "classic.tagline": "Lu octet par octet depuis les fichiers de 1994<br>et reconstruit dans Godot",
+    "classic.free": "[ Gratuit sur itch.io ]",
+    "classic.created": "Créé le 21 décembre 2026",
+    "classic.counter": "Vous êtes le visiteur numéro",
+    "classic.counterBroken": "(compteur en panne depuis 1997)",
+    "classic.news": "Quoi de neuf",
+    "classic.month": "Déc 2026",
+    "classic.newsItem": "Site en ligne"
   },
   "en": {
     "meta.title": "Marathon Anniversary · a fan remake of the Marathon trilogy in Godot",
@@ -111,7 +119,15 @@
     "classic.t1": "<b>Marathon</b>: in progress",
     "classic.t2": "Marathon 2: Durandal: later",
     "classic.t3": "Marathon Infinity: later",
-    "classic.footer": "Hit counter: broken since 1997.<br>Best viewed at 640 x 480, 256 colors.<br>Last updated: 12/21/2026"
+    "classic.footer": "Best viewed with Netscape Navigator at 640 x 480, 256 colors.",
+    "classic.tagline": "Read byte by byte from the 1994 files<br>and rebuilt in Godot",
+    "classic.free": "[ Free on itch.io ]",
+    "classic.created": "Created Dec 21, 2026",
+    "classic.counter": "You are visitor number",
+    "classic.counterBroken": "(counter broken since 1997)",
+    "classic.news": "What's New",
+    "classic.month": "Dec 2026",
+    "classic.newsItem": "Site online"
   },
   "es": {
     "meta.title": "Marathon Anniversary · el remake fan de la trilogía Marathon en Godot",
@@ -168,7 +184,15 @@
     "classic.t1": "<b>Marathon</b>: en curso",
     "classic.t2": "Marathon 2: Durandal: más adelante",
     "classic.t3": "Marathon Infinity: más adelante",
-    "classic.footer": "Contador de visitas: roto desde 1997.<br>Se ve mejor a 640 x 480, 256 colores.<br>Última actualización: 21/12/2026"
+    "classic.footer": "Se ve mejor con Netscape Navigator a 640 x 480, 256 colores.",
+    "classic.tagline": "Leído byte a byte de los archivos de 1994<br>y reconstruido en Godot",
+    "classic.free": "[ Gratis en itch.io ]",
+    "classic.created": "Creado el 21 de diciembre de 2026",
+    "classic.counter": "Eres el visitante número",
+    "classic.counterBroken": "(contador roto desde 1997)",
+    "classic.news": "Novedades",
+    "classic.month": "Dic 2026",
+    "classic.newsItem": "Sitio en línea"
   },
   "de": {
     "meta.title": "Marathon Anniversary · das Fan-Remake der Marathon-Trilogie in Godot",
@@ -225,6 +249,14 @@
     "classic.t1": "<b>Marathon</b>: in Arbeit",
     "classic.t2": "Marathon 2: Durandal: später",
     "classic.t3": "Marathon Infinity: später",
-    "classic.footer": "Besucherzähler: kaputt seit 1997.<br>Am besten bei 640 x 480, 256 Farben.<br>Zuletzt aktualisiert: 21.12.2026"
+    "classic.footer": "Am besten mit Netscape Navigator bei 640 x 480, 256 Farben.",
+    "classic.tagline": "Byte für Byte aus den Dateien von 1994 gelesen<br>und in Godot nachgebaut",
+    "classic.free": "[ Kostenlos auf itch.io ]",
+    "classic.created": "Erstellt am 21. Dezember 2026",
+    "classic.counter": "Du bist Besucher Nummer",
+    "classic.counterBroken": "(Zähler kaputt seit 1997)",
+    "classic.news": "Neuigkeiten",
+    "classic.month": "Dez 2026",
+    "classic.newsItem": "Seite online"
   }
 }
