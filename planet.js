@@ -157,22 +157,30 @@ function hullMaterial({ rock, paint }) {
         vec4 v = mix(a, b, f.z);
         return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y);
       }
+      float lod(float cellsPerPixel) { return 1. - smoothstep(.3, .7, cellsPerPixel); }
       void main() {
         vec3 n = normalize(vNormal);
         vec3 col = paint;
         float lights = 0.;
         if (rock) {
-          float h = noise(local * 3.) + .35 * noise(local * 14.) + .15 * noise(local * 60.);
+          float fw = length(fwidth(local));
+          float h = noise(local * 3.) + .35 * mix(.5, noise(local * 14.), lod(fw * 14.)) + .15 * mix(.5, noise(local * 60.), lod(fw * 60.));
           if (abs(local.y + .085 * local.x) < .42 + .31 * (h - .65) || (local.z > .15 && abs(local.x + .22) < .085)) discard;
           n = normalize(cross(dFdx(vViewPos), dFdy(vViewPos)));
           if (n.z < 0.) n = -n;
-          col = mix(vec3(.055, .055, .066), vec3(.23, .21, .19), smoothstep(.56, .69, h)) * (.65 + .33 * hash(floor(local * 180.)));
+          col = mix(vec3(.055, .055, .066), vec3(.23, .21, .19), smoothstep(.56, .69, h)) * (.65 + .33 * mix(.5, hash(floor(local * 180.)), lod(fw * 180.)));
           if (!gl_FrontFacing) col *= .08;
         } else {
           vec2 uv = vec2(local.x * 3., (local.z + local.y) * 13.);
-          col *= .3 + .48 * hash(vec3(floor(uv), 0.));
-          if (fract(uv.x) < .022 || fract(uv.y) < .055) col *= .18;
-          if (fract(uv.y) < .14 && hash(vec3(floor(uv * vec2(7., 1.)), 1.)) > .76) lights = .85;
+          // Detail smaller than a pixel fades to its average instead of shimmering
+          vec2 duv = fwidth(uv);
+          col *= .3 + .48 * mix(.5, hash(vec3(floor(uv), 0.)), lod(max(duv.x, duv.y)));
+          vec2 f = fract(uv);
+          float seam = max(mix(.022, 1. - smoothstep(.022 - duv.x, .022 + duv.x, f.x), lod(duv.x * 4.)),
+                           mix(.055, 1. - smoothstep(.055 - duv.y, .055 + duv.y, f.y), lod(duv.y * 4.)));
+          col *= mix(1., .18, seam);
+          float window = (1. - smoothstep(.14 - duv.y, .14 + duv.y, f.y)) * step(.76, hash(vec3(floor(uv * vec2(7., 1.)), 1.)));
+          lights = .85 * mix(.034, window, lod(max(duv.x * 7., duv.y * 4.)));
         }
         // Same lighting as the game menu, with the light following Tau Ceti and the planet casting its shadow
         vec3 light = normalize((viewMatrix * vec4(sun, 0.0)).xyz);
