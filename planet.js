@@ -241,6 +241,7 @@ function resize() {
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   camera.position.set(0, 0, visible / 2 / tanHalf);
   camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
   world.position.set((wide ? 0.16 * aspect - 0.05 : 0) * visible, (wide ? 0.06 : 0.02) * visible, 0);
   const u = sky.material.uniforms;
   u.res.value.set(w * ratio, h * ratio);

@@ -56,24 +56,25 @@
   body { font: 400 15px/1.6 var(--mono); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   ::selection { background: var(--green); color: var(--green-deep); }
   a { color: inherit; text-decoration: none; }
-  button { font: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-  .caps { font: 500 11px/16px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
-  .kbd { display: inline-grid; place-items: center; min-width: 32px; height: 20px; padding: 0 6px; border: 1px solid currentColor; font: 500 10px/1 var(--mono); letter-spacing: 0.06em; }
+  .label { font: 500 12px/16px var(--mono); }
+  .kbd { display: inline-grid; place-items: center; min-width: 32px; height: 20px; padding: 0 8px; border: 1px solid currentColor; font: 500 12px/1 var(--mono); }
+  @media (hover: none) and (pointer: coarse) { .kbd { display: none; } }
 
   /* Top bar */
   .bar { position: sticky; top: 0; z-index: 20; height: var(--bar); display: grid; grid-template-columns: var(--bar) auto 1fr auto auto; align-items: stretch; background: rgba(2, 6, 5, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hair); }
-  .mark { display: grid; place-items: center; background: var(--green); color: var(--green-deep); }
+  .mark { display: grid; place-items: center; color: var(--green); border-right: 1px solid var(--hair); }
   .name { display: flex; align-items: center; padding: 0 24px; border-right: 1px solid var(--hair); color: var(--text); }
   .nav { display: flex; align-items: stretch; }
-  .nav a, .nav button { display: flex; align-items: center; gap: 10px; padding: 0 20px; color: var(--text-2); transition: color 160ms var(--ease), background-color 160ms var(--ease); }
+  .nav a, .nav button { display: flex; align-items: center; gap: 8px; padding: 0 20px; color: var(--text-2); transition: color 160ms var(--ease), background-color 160ms var(--ease); }
   .nav a:hover, .nav button:hover { color: var(--green); background: var(--panel); }
-  .itch { display: flex; align-items: center; gap: 12px; padding: 0 28px; min-width: 260px; justify-content: center; background: rgba(125, 255, 180, 0.1); color: var(--green); border-left: 1px solid var(--hair); }
+  .itch { display: flex; align-items: center; gap: 12px; padding: 0 24px; color: var(--text-2); border-left: 1px solid var(--hair); }
   .itch i { width: 8px; height: 8px; background: var(--green); }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .lang { position: relative; display: flex; align-items: stretch; border-left: 1px solid var(--hair); }
-  .lang select { appearance: none; -webkit-appearance: none; height: 100%; padding: 0 48px 0 24px; background: transparent; border: 0; border-radius: 0; color: var(--text); font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+  .lang select { appearance: none; -webkit-appearance: none; height: 100%; padding: 0 48px 0 24px; background: transparent; border: 0; border-radius: 0; color: var(--text); font: inherit; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
   .lang select:hover { background: var(--panel); color: var(--green); }
   .lang select option { background: var(--ink); color: var(--text); }
   .lang::after { content: ""; position: absolute; right: 24px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); color: var(--text-2); pointer-events: none; }
@@ -87,38 +88,33 @@
   .hud-tl { top: 24px; left: 24px; }
   .hud-tr { top: 24px; right: 24px; text-align: right; font-variant-numeric: tabular-nums; }
   .hud b { display: block; font-weight: 500; color: var(--text); }
-  .cross { position: absolute; width: 17px; height: 17px; color: rgba(226, 248, 237, 0.55); pointer-events: none; }
-  .cross::before, .cross::after { content: ""; position: absolute; background: currentColor; }
   .cross::before { left: 8px; top: 0; width: 1px; height: 17px; }
   .cross::after { top: 8px; left: 0; height: 1px; width: 17px; }
 
   .card { position: absolute; left: 0; bottom: 0; width: min(600px, 100%); }
   .card-main { background: var(--green); color: var(--green-deep); padding: 28px 28px 32px; }
-  .card h1 { font: 800 clamp(40px, 4.4vw, 64px)/0.9 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em; }
-  .card p { margin-top: 20px; font: 500 13px/20px var(--mono); text-transform: uppercase; letter-spacing: 0.02em; max-width: 46ch; }
+  .card h1 { font: 800 clamp(min(40px, 10vw), 4.4vw, 64px)/0.9 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em; }
+  .card h1:lang(es) { font-size: min(48px, 7.6vw); }
+  .card p { margin-top: 20px; font: 500 15px/24px var(--mono); max-width: 46ch; }
   .card-foot { display: grid; grid-template-columns: 1fr auto; background: var(--ink); color: var(--text); }
   .card-foot > span { display: flex; align-items: center; gap: 12px; padding: 0 28px; height: 56px; }
   .card-foot button { display: flex; align-items: center; gap: 12px; padding: 0 28px; height: 56px; background: var(--raised); color: var(--green); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
   .card-foot button:hover { background: var(--green); color: var(--green-deep); }
 
-  .spine { position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 28px 0; border-left: 1px solid var(--hair); background: var(--ink); color: var(--green); overflow: hidden; }
-  .barcode { width: 40px; height: 28px; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px); }
+  .spine { position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; padding: 24px 0; border-left: 1px solid var(--hair); background: var(--ink); color: var(--green); overflow: hidden; }
   .spine-body { display: flex; gap: 16px; align-items: center; min-height: 0; padding: 24px 0; }
   .wordmark { writing-mode: vertical-rl; font: 900 clamp(64px, min(11vw, calc((100svh - 254px) / 4.2)), 168px)/0.8 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap; }
   .spine-meta { writing-mode: vertical-rl; color: var(--text-2); display: flex; gap: 24px; }
   .spine-foot { color: var(--text-2); text-align: center; }
 
-  /* Ticker */
-  .ticker { overflow: hidden; background: var(--green); color: var(--green-deep); border-bottom: 1px solid var(--hair); }
-  .ticker-track { display: flex; width: max-content; animation: ticker 48s linear infinite; }
-  .ticker-track span { display: flex; align-items: center; height: 44px; padding-right: 48px; white-space: nowrap; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
-  @keyframes ticker { to { transform: translateX(-50%); } }
+  /* Facts */
+  .facts { padding: 16px clamp(20px, 3vw, 40px); color: var(--text-2); border-bottom: 1px solid var(--hair); font-size: 13px; line-height: 20px; }
 
   /* Sections */
   .wrap { padding: 0 clamp(20px, 3vw, 40px); }
   section { border-bottom: 1px solid var(--hair); }
   .statement { padding: clamp(96px, 12vw, 176px) 0 clamp(64px, 8vw, 112px); }
-  .statement h2 { font: 800 clamp(44px, 7.6vw, 136px)/0.88 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.025em; text-wrap: balance; max-width: 14ch; }
+  .statement h2 { font: 800 clamp(min(44px, 11vw), 7.6vw, 136px)/0.88 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.025em; text-wrap: balance; max-width: 14ch; }
   .statement h2 span { display: block; color: var(--green); }
   .eras { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(64px, 8vw, 112px); border-top: 1px solid var(--hair); }
   .era { padding: 32px 40px 0 0; }
@@ -128,48 +124,39 @@
 
   .arrival { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(32px, 5vw, 80px); padding: clamp(80px, 10vw, 144px) 0; }
   .arrival-head { position: sticky; top: calc(var(--bar) + 32px); align-self: start; }
-  .arrival-head h2 { font: 800 clamp(56px, 7vw, 112px)/0.86 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.03em; }
-  .arrival-head .caps { display: block; margin-top: 20px; color: var(--amber); }
+  .arrival-head h2 { font: 800 clamp(min(56px, 15vw), 7vw, 112px)/0.86 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.03em; }
+  .arrival-head .label { display: block; margin-top: 20px; color: var(--amber); }
   .arrival-head p { margin-top: 24px; color: var(--text-2); max-width: 40ch; }
   .sheet { border-top: 1px solid var(--green); }
-  .sheet .row { display: grid; grid-template-columns: 9rem 7rem 1fr; align-items: baseline; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--hair); transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
-  .sheet .row .caps { color: var(--muted); }
-  .sheet .row b { font: 800 44px/1 var(--display); font-stretch: 125%; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .sheet .row { display: grid; grid-template-columns: 160px 1fr auto; align-items: baseline; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--hair); transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
+  .sheet .row .label { color: var(--muted); }
+  .sheet .row b { font: 800 44px/1 var(--display); font-stretch: 125%; order: 1; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
   .sheet .row em { font-style: normal; color: var(--text-2); }
-  .sheet .row.wide { grid-template-columns: 9rem 1fr; }
+  .sheet .row.wide { grid-template-columns: 160px 1fr; }
   .terminal.typing .row:not(.on) { opacity: 0; transform: translateY(12px); }
 
   .trilogy { padding: clamp(80px, 10vw, 144px) 0; }
   .trilogy ol { list-style: none; border-top: 1px solid var(--hair); }
   .trilogy li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--hair); }
   .trilogy .n { color: var(--muted); align-self: start; padding-top: 12px; }
-  .trilogy h3 { font: 800 clamp(36px, 6vw, 96px)/0.9 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.025em; color: var(--text-2); transition: color 200ms var(--ease); }
+  .trilogy h3 { font: 800 clamp(min(36px, 9vw), 6vw, 96px)/0.9 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.025em; color: var(--text-2); transition: color 200ms var(--ease); }
   .trilogy li:first-child h3 { color: var(--text); }
   .trilogy h3 + p { margin-top: 12px; color: var(--text-2); }
-  .tag { padding: 8px 14px; border: 1px solid var(--hair); color: var(--muted); white-space: nowrap; }
+  .tag { padding: 8px 12px; border: 1px solid var(--hair); color: var(--muted); white-space: nowrap; }
   .tag.on { background: var(--green); border-color: var(--green); color: var(--green-deep); }
 
   .end { background: var(--green); color: var(--green-deep); padding: clamp(64px, 8vw, 112px) clamp(20px, 3vw, 40px) 32px; }
-  .end h2 { font: 900 clamp(56px, 12.5vw, 232px)/0.82 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.035em; }
+  .end h2 { font: 900 clamp(min(56px, 14vw), 12.5vw, 232px)/0.82 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.035em; }
   .end-foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; margin-top: clamp(48px, 6vw, 96px); padding-top: 20px; border-top: 1px solid rgba(4, 17, 15, 0.3); }
   .end-foot p { max-width: 64ch; font-size: 13px; line-height: 20px; }
 
-  /* Toast */
-  .toast { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: grid; grid-template-columns: auto auto auto; align-items: stretch; background: var(--ink); border: 1px solid var(--green); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
-  .toast.on { opacity: 1; transform: none; pointer-events: auto; }
-  .toast p { display: flex; align-items: center; padding: 0 20px; color: var(--text); }
-  .toast .go { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 20px; background: var(--green); color: var(--green-deep); transition: background-color 160ms var(--ease); }
-  .toast .go:hover { background: #a6ffcd; }
-  .toast .close { width: 48px; display: grid; place-items: center; color: var(--text-2); border-left: 1px solid var(--hair); transition: color 160ms var(--ease); }
-  .toast .close:hover { color: var(--green); }
-
   .reveal { animation: reveal 900ms var(--ease) both; }
   .reveal-2 { animation-delay: 120ms; }
-  @keyframes reveal { from { clip-path: inset(0 0 100% 0); transform: translateY(16px); } to { clip-path: inset(0); transform: none; } }
+  @keyframes reveal { from { clip-path: inset(-0.25em 0 100% 0); transform: translateY(16px); } to { clip-path: inset(-0.25em 0); transform: none; } }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .ticker-track, .reveal { animation: none; }
+    .reveal { animation: none; }
     .sheet .row { transition: none; }
   }
 
@@ -177,13 +164,13 @@
     .bar { grid-template-columns: var(--bar) 1fr auto; }
     .name { display: none; }
     .nav { justify-content: flex-end; }
-    .nav button { padding: 0 14px; border-left: 1px solid var(--hair); }
+    .nav button { padding: 0 16px; border-left: 1px solid var(--hair); }
     .lang select { padding: 0 36px 0 16px; }
     .lang::after { right: 16px; }
     .nav a, .itch { display: none; }
     .hero { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 0; }
     .spine { order: -1; grid-template-rows: auto; padding: 20px 20px 0; border-left: 0; justify-items: start; }
-    .barcode, .spine-meta, .spine-foot { display: none; }
+    .spine-meta, .spine-foot { display: none; }
     .spine-body { padding: 0; }
     .wordmark { writing-mode: horizontal-tb; font-size: 20vw; line-height: 0.82; }
     .stage { display: flex; flex-direction: column; }
@@ -196,13 +183,10 @@
     .sheet .row { grid-template-columns: 1fr auto; gap: 4px 16px; }
     .sheet .row em { grid-column: 1 / -1; }
     .sheet .row.wide { grid-template-columns: 1fr; }
-    .sheet .row b { font-size: 36px; }
+    .sheet .row b { order: 0; font-size: 36px; }
     .trilogy li { grid-template-columns: 40px 1fr; }
     .trilogy .tag { grid-column: 2; justify-self: start; }
     .end-foot { grid-template-columns: 1fr; }
-    .toast { left: 12px; right: 12px; bottom: 12px; grid-template-columns: 1fr auto auto; }
-    .toast p { padding: 0 16px; }
-    .toast .go .kbd { display: none; }
   }
 </style>
 </head>
@@ -212,14 +196,14 @@
     <a class="mark" href="#top" data-i18n-attr="aria-label:nav.home" aria-label="Marathon Anniversary, haut de page">
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 2v18" stroke="currentColor" stroke-width="2"/></svg>
     </a>
-    <span class="name caps">Marathon Anniversary</span>
-    <nav class="nav caps" data-i18n-attr="aria-label:nav.sections" aria-label="Sections">
+    <span class="name label">Marathon Anniversary</span>
+    <nav class="nav label" data-i18n-attr="aria-label:nav.sections" aria-label="Sections">
       <a href="#arrival">Arrival</a>
       <a href="#trilogie" data-i18n="nav.trilogy">Trilogie</a>
       <button type="button" data-mode="classic">Classic <span class="kbd">Tab</span></button>
     </nav>
-    <span class="itch caps"><i aria-hidden="true"></i><span data-i18n="nav.itch">Itch.io · bientôt</span></span>
-    <label class="lang caps"><span class="sr" data-i18n="nav.lang">Langue</span><select data-lang><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
+    <span class="itch label"><i aria-hidden="true"></i><span data-i18n="nav.itch">Itch.io · bientôt</span></span>
+    <label class="lang label"><span class="sr" data-i18n="nav.lang">Langue</span><select data-lang><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
   </header>
 
   <main id="top">
@@ -227,42 +211,34 @@
       <div class="stage">
         <div class="scope">
           <canvas id="planet-hd" role="img" data-i18n-attr="aria-label:hero.planet" aria-label="Tau Ceti IV vue depuis l’orbite, éclairée par son soleil"></canvas>
-          <div class="hud hud-tl caps"><b>Tau Ceti IV</b><span data-i18n="hero.view">Vue orbitale</span></div>
-          <div class="hud hud-tr caps"><b id="rot">Rot 000.0°</b><span data-i18n="hero.render">Rendu remastered</span></div>
-          <span class="cross" style="left: 40%; top: 18%"></span>
-          <span class="cross" style="right: 8%; bottom: 22%"></span>
+          <div class="hud hud-tl label"><b>Tau Ceti IV</b><span data-i18n="hero.view">Vue orbitale</span></div>
+          <div class="hud hud-tr label"><b id="rot">Rot 000.0°</b><span data-i18n="hero.render">Rendu remastered</span></div>
         </div>
         <div class="card">
           <div class="card-main">
             <h1 class="reveal" data-i18n="hero.title"><span class="sr">Marathon Anniversary · </span>Bientôt disponible</h1>
             <p class="reveal reveal-2" data-i18n="hero.lede">Un projet de fan qui reconstruit la trilogie Marathon de 1994 dans Godot, niveau par niveau. Arrival se joue déjà, du sas jusqu’au téléporteur.</p>
           </div>
-          <div class="card-foot caps">
+          <div class="card-foot label">
             <span data-i18n="hero.free">Gratuit sur itch.io</span>
             <button type="button" data-mode="classic"><span data-i18n="hero.classic">Voir en Classic</span> <span class="kbd">Tab</span></button>
           </div>
         </div>
       </div>
       <div class="spine" aria-hidden="true">
-        <span class="barcode"></span>
         <div class="spine-body">
           <span class="wordmark">Marathon</span>
-          <span class="spine-meta caps"><span>Anniversary</span><span data-i18n="spine.fan">Projet de fan</span><span>Godot 4.8</span></span>
+          <span class="spine-meta label"><span>Anniversary</span><span data-i18n="spine.fan">Projet de fan</span><span>Godot 4.8</span></span>
         </div>
-        <span class="spine-foot caps">1994<br>2026</span>
+        <span class="spine-foot label">1994<br>2026</span>
       </div>
     </div>
 
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span data-i18n="ticker">Arrival jouable / 253 secteurs / 23 ennemis / 12 hublots / 62 appliques / 2 rendus / Gratuit sur itch.io / Durandal et Infinity plus tard /&nbsp;</span>
-        <span data-i18n="ticker">Arrival jouable / 253 secteurs / 23 ennemis / 12 hublots / 62 appliques / 2 rendus / Gratuit sur itch.io / Durandal et Infinity plus tard /&nbsp;</span>
-      </div>
-    </div>
+    <p class="facts" data-i18n="ticker">Arrival jouable / 253 secteurs / 23 ennemis / 12 hublots / 62 appliques / 2 rendus / Gratuit sur itch.io / Durandal et Infinity plus tard</p>
 
     <section class="wrap">
       <div class="statement">
-        <h2 data-i18n="statement.title">Pour ceux qui étaient là en 1994. <span>Et pour ceux qui arrivent en 2026.</span></h2>
+        <h2 data-i18n="statement.title">Pour ceux qui étaient là en 1994 <span>Et pour ceux qui arrivent en 2026</span></h2>
         <div class="eras">
           <div class="era"><strong>1994</strong><p data-i18n="era.1994">Les niveaux d’origine, lus directement depuis les fichiers du jeu. La carte, les plateformes et les dégâts ne sont pas redessinés à la main.</p></div>
           <div class="era"><strong>2026</strong><p data-i18n="era.2026">Un rendu Remastered avec le soleil qui entre par les hublots, des ombres dynamiques et des ennemis animés en 3D. Tab bascule de l’un à l’autre sans perdre une image.</p></div>
@@ -274,18 +250,18 @@
       <div class="arrival">
         <div class="arrival-head">
           <h2>Arrival</h2>
-          <span class="caps" data-i18n="arrival.tag">Niveau 0 · prototype jouable</span>
+          <span class="label" data-i18n="arrival.tag">Niveau 0 · prototype jouable</span>
           <p data-i18n="arrival.text">Le premier niveau de la trilogie, de bout en bout. Lire la console face au départ, traverser le sas, rejoindre le téléporteur de la salle de contrôle.</p>
         </div>
         <div class="sheet terminal">
-          <div class="row"><span class="caps" data-i18n="stat.sectors">Secteurs</span><b>253</b><em></em></div>
-          <div class="row"><span class="caps" data-i18n="stat.platforms">Plateformes</span><b>11</b><em></em></div>
-          <div class="row"><span class="caps" data-i18n="stat.enemies">Ennemis</span><b>23</b><em>19 Pfhor, 4 S’pht</em></div>
-          <div class="row"><span class="caps" data-i18n="stat.portholes">Hublots</span><b>12</b><em data-i18n="stat.portholesNote">Soleil et ombres dynamiques</em></div>
-          <div class="row"><span class="caps" data-i18n="stat.lights">Appliques</span><b>62</b><em></em></div>
-          <div class="row"><span class="caps" data-i18n="stat.renderers">Rendus</span><b>2</b><em>Classic, Remastered</em></div>
-          <div class="row wide"><span class="caps" data-i18n="stat.controls">Commandes</span><em data-i18n="stat.controlsNote">Clavier et souris, manette, tactile</em></div>
-          <div class="row wide"><span class="caps" data-i18n="stat.targets">Cibles</span><em>macOS, Windows, iOS, Android</em></div>
+          <div class="row"><span class="label" data-i18n="stat.sectors">Secteurs</span><b>253</b><em></em></div>
+          <div class="row"><span class="label" data-i18n="stat.platforms">Plateformes</span><b>11</b><em></em></div>
+          <div class="row"><span class="label" data-i18n="stat.enemies">Ennemis</span><b>23</b><em>19 Pfhor, 4 S’pht</em></div>
+          <div class="row"><span class="label" data-i18n="stat.portholes">Hublots</span><b>12</b><em data-i18n="stat.portholesNote">Soleil et ombres dynamiques</em></div>
+          <div class="row"><span class="label" data-i18n="stat.lights">Appliques</span><b>62</b><em></em></div>
+          <div class="row"><span class="label" data-i18n="stat.renderers">Rendus</span><b>2</b><em>Classic, Remastered</em></div>
+          <div class="row wide"><span class="label" data-i18n="stat.controls">Commandes</span><em data-i18n="stat.controlsNote">Clavier et souris, manette, tactile</em></div>
+          <div class="row wide"><span class="label" data-i18n="stat.targets">Cibles</span><em>macOS, Windows, iOS, Android</em></div>
         </div>
       </div>
     </section>
@@ -293,9 +269,9 @@
     <section class="wrap" id="trilogie">
       <div class="trilogy">
         <ol>
-          <li><span class="n caps">01</span><div><h3>Marathon</h3><p data-i18n="trilogy.first">Arrival d’abord, les niveaux suivants ensuite</p></div><span class="tag caps on" data-i18n="status.now">En cours</span></li>
-          <li><span class="n caps">02</span><div><h3>Durandal</h3></div><span class="tag caps" data-i18n="status.later">Plus tard</span></li>
-          <li><span class="n caps">03</span><div><h3>Infinity</h3></div><span class="tag caps" data-i18n="status.later">Plus tard</span></li>
+          <li><span class="n label">01</span><div><h3>Marathon</h3><p data-i18n="trilogy.first">Arrival d’abord, les niveaux suivants ensuite</p></div><span class="tag label on" data-i18n="status.now">En cours</span></li>
+          <li><span class="n label">02</span><div><h3>Durandal</h3></div><span class="tag label" data-i18n="status.later">Plus tard</span></li>
+          <li><span class="n label">03</span><div><h3>Infinity</h3></div><span class="tag label" data-i18n="status.later">Plus tard</span></li>
         </ol>
       </div>
     </section>
@@ -305,15 +281,10 @@
     <h2 data-i18n="end.title">Bientôt sur itch.io</h2>
     <div class="end-foot">
       <p data-i18n="end.legal">Projet de fan gratuit, sans lien avec Bungie. Marathon est une marque de Bungie. Textures de remplacement TTEP v7 de Tim Vogel, ciel Updated Starscape.</p>
-      <span class="caps">Marathon Anniversary · 2026</span>
+      <span class="label">Marathon Anniversary · 2026</span>
     </div>
   </footer>
 
-  <div class="toast" role="status">
-    <p class="caps" data-i18n="toast.text">Ce site a aussi un mode Classic</p>
-    <button type="button" class="go caps" data-mode="classic"><span data-i18n="toast.try">Essayer</span> <span class="kbd">Tab</span></button>
-    <button type="button" class="close" data-i18n-attr="aria-label:toast.close" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5"/></svg></button>
-  </div>
 </div>
 
 <!-- Classic: the same page as an early web site, plain HTML and no CSS at all -->
@@ -390,7 +361,6 @@ const style = document.querySelector("style");
 const modern = document.getElementById("modern");
 const classic = document.getElementById("classic");
 const scope = document.querySelector(".scope");
-const toast = document.querySelector(".toast");
 let site = "remastered";
 
 // Classic: the same planet as plain text in a <pre>, like an ASCII banner from 1996.
@@ -471,7 +441,6 @@ function setSite(next) {
   document.title = strings[isClassic ? "meta.titleClassic" : "meta.title"];
   const marquee = classic.querySelector("marquee");
   if (marquee && reduced) marquee.stop();
-  hideToast();
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   scrollTo(0, 0);
   render(performance.now(), true);
@@ -487,10 +456,6 @@ addEventListener("keydown", event => {
   event.preventDefault();
   setSite(site === "classic" ? "remastered" : "classic");
 });
-
-function hideToast() { toast.classList.remove("on"); }
-toast.querySelector(".close").addEventListener("click", hideToast);
-setTimeout(() => { if (site === "remastered") toast.classList.add("on"); }, 1800);
 
 // Remastered draws Tau Ceti IV and the Marathon in planet.js; this loop only animates the Classic ASCII planet
 let lastAscii = 0;
