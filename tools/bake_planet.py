@@ -1,4 +1,4 @@
-"""Bakes Tau Ceti IV: equirectangular albedo, surface (height, ocean, city lights) and cloud maps.
+"""Bakes Tau Ceti IV into two equirectangular maps: albedo with clouds, and surface (normal xy, ocean, city lights).
 
 Usage: python3 tools/bake_planet.py [width]   (default 4096, writes planet/*.webp at width and width/2)
 """
@@ -126,9 +126,31 @@ for y in range(0, H, step):
     land_px += (s[..., 1] < 0.5).sum()
     print(f"\r{100 * (y + step) / H:5.1f}%", end="", flush=True)
 print(f"\nland {100 * land_px / (W * H):.1f}%")
-for name, arr in (("albedo", albedo), ("surface", surface), ("clouds", clouds)):
+# Pre-bake everything the browser would otherwise compute each frame:
+# clouds and their soft shadows go into the albedo, relief becomes a normal map,
+# and the ocean and city-light masks lose what the clouds cover.
+from PIL import ImageFilter
+h = surface[..., 0] / 255.0
+ocean, lights = surface[..., 1] / 255.0, surface[..., 2] / 255.0
+c = clouds / 255.0
+lat = (np.pi / 2 - (np.arange(H) + 0.5) / H * np.pi)[:, None]
+dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 / np.maximum(np.cos(lat), 0.08)
+dy = (np.pad(h, ((1, 1), (0, 0)), mode="edge")[:-2] - np.pad(h, ((1, 1), (0, 0)), mode="edge")[2:]) / 2
+k = 0.012 * W  # relief strength scales with resolution, one texel is a smaller slope at 4K
+n = np.stack([-dx * k, -dy * k, np.ones_like(h)], -1)
+n /= np.linalg.norm(n, axis=-1, keepdims=True)
+n = n * (1 - c[..., None]) + np.array([0, 0, 1.0]) * c[..., None]
+n /= np.linalg.norm(n, axis=-1, keepdims=True)
+blur = np.asarray(Image.fromarray(clouds).filter(ImageFilter.GaussianBlur(W / 900)), np.float32) / 255
+ground = (albedo / 255.0) ** 2.2 * (1 - 0.5 * blur)[..., None]
+cloud_col = np.array([0.86, 0.88, 0.92]) * (0.85 + 0.15 * c)[..., None]
+final = ground * (1 - c[..., None]) + cloud_col * c[..., None]
+albedo = to8(final ** (1 / 2.2))
+surface = np.dstack([to8(n[..., 0] * 0.5 + 0.5), to8(n[..., 1] * 0.5 + 0.5), to8(ocean * (1 - c)), to8(lights * (1 - c))])
+for name, arr in (("albedo", albedo), ("surface", surface)):
     img = Image.fromarray(arr)
     for w in (W, W // 2):
         size = "4k" if w == 4096 else "2k" if w == 2048 else str(w)
-        out = img if w == W else img.resize((w, w // 2), Image.LANCZOS)
-        out.save(f"planet/{name}-{size}.webp", quality=88 if name == "albedo" else 82, method=6)
+        # resize channel by channel: Pillow premultiplies RGBA, which would wipe the normals under zero alpha
+        out = img if w == W else Image.merge(img.mode, [band.resize((w, w // 2), Image.LANCZOS) for band in img.split()])
+        out.save(f"planet/{name}-{size}.webp", quality=88 if name == "albedo" else 84, alpha_quality=90, method=6, exact=True)  # exact: keep RGB under transparent texels, the normals live there
