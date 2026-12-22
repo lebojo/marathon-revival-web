@@ -217,14 +217,15 @@ function buildShip({ meshes, materials, nodes }) {
 
 const ORBIT = RADIUS * 1.42;
 const center = new THREE.Vector3();
+let turn = 0; // radians the visitor added by dragging
 function place(seconds) {
-  planet.rotation.y = seconds * SPIN;
+  planet.rotation.y = seconds * SPIN + turn;
   const angle = 4.15 + seconds * 0.03;
   ship.position.set(Math.cos(angle) * ORBIT, 0, -Math.sin(angle) * ORBIT);
   ship.rotation.set(0.12, angle + Math.PI / 2, 0.18 + 0.04 * Math.sin(seconds * 0.4)); // keel along the orbit, a slow roll
   world.getWorldPosition(center);
   for (const m of ship.userData.materials || []) m.uniforms.center.value.copy(center);
-  rot.textContent = `Rot ${(THREE.MathUtils.radToDeg(planet.rotation.y) % 360).toFixed(1).padStart(5, "0")}°`;
+  rot.textContent = `Rot ${THREE.MathUtils.euclideanModulo(THREE.MathUtils.radToDeg(planet.rotation.y), 360).toFixed(1).padStart(5, "0")}°`;
 }
 
 function resize() {
@@ -275,9 +276,30 @@ const frame = seconds => { place(seconds); renderer.render(scene, camera); };
 addEventListener("resize", () => { resize(); frame(reduced ? 20 : performance.now() / 1000); });
 resize();
 frame(reduced ? 20 : performance.now() / 1000);
+
+// Drag to spin, around the axis only: vertical swipes keep scrolling the page
+let grabX = null, velocity = 0, lastTurn = 0;
+canvas.addEventListener("pointerdown", e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  canvas.setPointerCapture(e.pointerId);
+  grabX = e.clientX;
+});
+canvas.addEventListener("pointermove", e => {
+  if (grabX === null || !e.isPrimary) return;
+  turn += (e.clientX - grabX) / (sky.material.uniforms.radius.value * canvas.clientHeight); // the ground follows the pointer
+  grabX = e.clientX;
+  if (reduced) frame(20);
+});
+canvas.addEventListener("lostpointercapture", e => { if (e.isPrimary) grabX = null; });
+
 let last = 0;
 if (!reduced) renderer.setAnimationLoop(now => {
-  if (!onScreen || modern.hidden || now - last < 1000 / FPS - 2) return;
+  const moving = grabX !== null || Math.abs(velocity) > 0.01; // full frame rate only while the visitor spins it
+  if (!onScreen || modern.hidden || (!moving && now - last < 1000 / FPS - 2)) return;
+  const dt = Math.min(Math.max(now - last, 1) / 1000, 0.1);
   last = now;
+  if (grabX !== null) velocity += ((turn - lastTurn) / dt - velocity) * (1 - Math.exp(-dt * 20));
+  else if (moving) { turn += velocity * dt; velocity *= Math.exp(-dt * 1.8); }
+  lastTurn = turn;
   frame(now / 1000);
 });

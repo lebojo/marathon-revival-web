@@ -83,7 +83,8 @@
   .hero { display: grid; grid-template-columns: 1fr clamp(168px, 15vw, 232px); height: calc(100svh - var(--bar)); min-height: 620px; border-bottom: 1px solid var(--hair); }
   .stage { position: relative; min-height: 0; }
   .scope { position: absolute; inset: 0; overflow: hidden; background: #000; }
-  .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+  .scope canvas:active { cursor: grabbing; }
   .hud { position: absolute; color: var(--text-2); pointer-events: none; }
   .hud-tl { top: 24px; left: 24px; }
   .hud-tr { top: 24px; right: 24px; text-align: right; font-variant-numeric: tabular-nums; }
