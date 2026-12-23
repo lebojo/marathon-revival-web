@@ -10,7 +10,9 @@ const rot = document.getElementById("rot");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const RADIUS = 10;
-const SUN = new THREE.Vector3(-0.62, 0.5, 0.6).normalize();
+const SUN_START = new THREE.Vector3(-0.62, 0.5, 0.6).normalize();
+const SUN = SUN_START.clone(); // shared by every material, follows the camera orbit in place()
+const UP = new THREE.Vector3(0, 1, 0);
 const SPIN = 0.035; // radians per second, same pace as the Classic ASCII planet
 const FPS = 30; // the planet turns a fraction of a degree per frame, 30 is plenty
 const MAX_RATIO = 1.5;
@@ -20,6 +22,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
+const VIEW = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // screen height at distance 1
 
 // Stars, the glare of Tau Ceti and the planet's atmosphere halo, in one screen-space pass behind everything
 const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
@@ -27,17 +30,24 @@ const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
   depthWrite: false,
   uniforms: {
     res: { value: new THREE.Vector2() }, sun: { value: new THREE.Vector2() },
-    planet: { value: new THREE.Vector2() }, radius: { value: 0.3 }, light: { value: new THREE.Vector2(SUN.x, SUN.y).normalize() },
+    planet: { value: new THREE.Vector2() }, radius: { value: 0.3 }, light: { value: new THREE.Vector2() },
+    turn: { value: 0 }, view: { value: VIEW },
   },
   vertexShader: "void main() { gl_Position = vec4(position.xy, 0.999, 1.0); }",
   fragmentShader: `
     uniform vec2 res, sun, planet, light;
-    uniform float radius;
+    uniform float radius, turn, view;
     float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     void main() {
       vec2 uv = (gl_FragCoord.xy - 0.5 * res) / res.y;
-      vec2 cell = floor(gl_FragCoord.xy / max(1.0, res.y / 520.0));
-      float star = step(0.9968, hash(vec3(cell, 3.0)));
+      // Stars sit on a cylinder around the camera, 610 cells per lap with at most one round star each
+      vec3 dir = vec3(uv * view, -1.0);
+      vec2 grid = vec2(mod(atan(dir.x, dir.z) - turn, 6.2831853) / 6.2831853 * 610.0, dir.y / length(dir.xz) * 97.0);
+      vec2 cell = floor(grid);
+      vec2 spot = 0.15 + 0.7 * vec2(hash(vec3(cell, 11.0)), hash(vec3(cell, 13.0)));
+      float px = length(fract(grid) - spot) * res.y / (97.0 * view);
+      float size = max(1.0, res.y / 520.0) * 0.6;
+      float star = step(0.68, hash(vec3(cell, 3.0))) * (1.0 - smoothstep(size - 0.5, size + 0.5, px));
       vec3 col = star * mix(vec3(0.55, 0.68, 0.8), vec3(1.0, 0.9, 0.78), hash(vec3(cell, 5.0))) * pow(hash(vec3(cell, 7.0)), 2.0) * 1.4;
       vec2 ds = uv - sun;
       col += vec3(1.0, 0.86, 0.64) * (0.0014 / (dot(ds, ds) + 0.00025));
@@ -217,15 +227,33 @@ function buildShip({ meshes, materials, nodes }) {
 
 const ORBIT = RADIUS * 1.42;
 const center = new THREE.Vector3();
-let turn = 0; // radians the visitor added by dragging
+const sunView = new THREE.Vector3(); // where the sun disc is drawn before any drag, set in resize()
+const disc = new THREE.Vector3();
+let turn = 0; // radians the visitor orbited the camera by dragging
+// The camera stays put and the whole universe turns around the planet, which looks the same and keeps the framing
+function orbitCamera() {
+  world.rotation.y = turn;
+  // The opening shot cheats: the disc is behind the planet yet lights its front, 1.9 rad apart.
+  // That gap closes along the orbit, so the planet goes dark when the sun passes behind it.
+  const lap = THREE.MathUtils.euclideanModulo(turn, 2 * Math.PI), { smoothstep } = THREE.MathUtils;
+  const gap = 1.9 * (smoothstep(lap, 0, 5.24) - smoothstep(lap, 5.24, 2 * Math.PI));
+  SUN.copy(SUN_START).applyAxisAngle(UP, turn - gap);
+  const u = sky.material.uniforms;
+  u.turn.value = lap;
+  u.light.value.set(SUN.x, SUN.y).normalize();
+  disc.copy(sunView).applyAxisAngle(UP, turn);
+  if (disc.z < -0.01) u.sun.value.set(disc.x, disc.y).divideScalar(-disc.z * VIEW);
+  else u.sun.value.set(100, 0); // behind the camera
+}
 function place(seconds) {
-  planet.rotation.y = seconds * SPIN + turn;
+  orbitCamera();
+  planet.rotation.y = seconds * SPIN;
   const angle = 4.15 + seconds * 0.03;
   ship.position.set(Math.cos(angle) * ORBIT, 0, -Math.sin(angle) * ORBIT);
   ship.rotation.set(0.12, angle + Math.PI / 2, 0.18 + 0.04 * Math.sin(seconds * 0.4)); // keel along the orbit, a slow roll
   world.getWorldPosition(center);
   for (const m of ship.userData.materials || []) m.uniforms.center.value.copy(center);
-  rot.textContent = `Rot ${THREE.MathUtils.euclideanModulo(THREE.MathUtils.radToDeg(planet.rotation.y), 360).toFixed(1).padStart(5, "0")}°`;
+  rot.textContent = `Rot ${THREE.MathUtils.euclideanModulo(THREE.MathUtils.radToDeg(planet.rotation.y + turn), 360).toFixed(1).padStart(5, "0")}°`;
 }
 
 function resize() {
@@ -239,19 +267,18 @@ function resize() {
   // Keep the framing of the hero: planet right of the green card on wide screens, centred on phones
   const share = Math.min(0.36, 0.4 * aspect);
   const visible = RADIUS / share;
-  const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  camera.position.set(0, 0, visible / 2 / tanHalf);
+  camera.position.set(0, 0, visible / VIEW);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   world.position.set((wide ? 0.16 * aspect - 0.05 : 0) * visible, (wide ? 0.06 : 0.02) * visible, 0);
   const u = sky.material.uniforms;
   u.res.value.set(w * ratio, h * ratio);
-  u.sun.value.set(-0.5 * aspect + 0.1, 0.28);
+  sunView.set((-0.5 * aspect + 0.1) * VIEW, 0.28 * VIEW, -1);
   // Where the planet lands on screen, in the sky pass units (screen height = 1)
   const ndc = world.position.clone().project(camera);
   u.planet.value.set(ndc.x * 0.5 * aspect, ndc.y * 0.5);
   const distance = camera.position.distanceTo(world.position);
-  u.radius.value = Math.tan(Math.asin(RADIUS / distance)) / (2 * tanHalf);
+  u.radius.value = Math.tan(Math.asin(RADIUS / distance)) / VIEW;
 }
 
 const loader = new THREE.TextureLoader();
@@ -277,7 +304,7 @@ addEventListener("resize", () => { resize(); frame(reduced ? 20 : performance.no
 resize();
 frame(reduced ? 20 : performance.now() / 1000);
 
-// Drag to spin, around the axis only: vertical swipes keep scrolling the page
+// Drag to orbit, sideways only: vertical swipes keep scrolling the page
 let grabX = null, velocity = 0, lastTurn = 0;
 canvas.addEventListener("pointerdown", e => {
   if (!e.isPrimary || e.button !== 0) return;
@@ -294,7 +321,7 @@ canvas.addEventListener("lostpointercapture", e => { if (e.isPrimary) grabX = nu
 
 let last = 0;
 if (!reduced) renderer.setAnimationLoop(now => {
-  const moving = grabX !== null || Math.abs(velocity) > 0.01; // full frame rate only while the visitor spins it
+  const moving = grabX !== null || Math.abs(velocity) > 0.01; // full frame rate only while the visitor orbits
   if (!onScreen || modern.hidden || (!moving && now - last < 1000 / FPS - 2)) return;
   const dt = Math.min(Math.max(now - last, 1) / 1000, 0.1);
   last = now;
