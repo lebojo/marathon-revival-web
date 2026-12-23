@@ -57,7 +57,7 @@ const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
       float height = (length(dp) - radius) / (radius * 0.09);
       float side = smoothstep(-0.35, 0.7, dot(normalize(dp), light));
       col *= smoothstep(-0.02, 0.4, height); // stars do not shine through the air
-      col += vec3(0.3, 0.62, 1.0) * exp(-max(height, 0.0) * 4.2) * side * 1.5;
+      col += vec3(0.28, 0.72, 0.85) * exp(-max(height, 0.0) * 4.2) * side * 1.5;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -104,11 +104,11 @@ const surfaceMaterial = new THREE.ShaderMaterial({
       float facing = max(dot(n, vView), 0.0);
       float spec = max(dot(n, normalize(sun + vView)), 0.0);
       float glint = pow(spec, 260.0) * 9.0 + pow(spec, 36.0) * 0.35;
-      col += s.b * day * (glint * vec3(1.0, 0.9, 0.75) + (0.02 + 0.98 * pow(1.0 - facing, 5.0)) * vec3(0.15, 0.27, 0.42));
+      col += s.b * day * (glint * vec3(1.0, 0.9, 0.75) + (0.02 + 0.98 * pow(1.0 - facing, 5.0)) * vec3(0.08, 0.22, 0.24));
       // Colony lights on the night side
       col += s.a * smoothstep(0.06, -0.18, geo) * vec3(1.0, 0.62, 0.28) * 2.2;
-      // Thin blue air over the disc, brighter at grazing angles
-      col += vec3(0.25, 0.55, 1.0) * pow(1.0 - facing, 2.6) * smoothstep(-0.3, 0.5, geo) * 0.8 + vec3(0.04, 0.09, 0.18) * day * 0.35;
+      // Thin teal air over the disc, brighter at grazing angles
+      col += vec3(0.2, 0.6, 0.7) * pow(1.0 - facing, 3.2) * smoothstep(-0.3, 0.5, geo) * 0.6 + vec3(0.03, 0.09, 0.1) * day * 0.15;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -282,7 +282,9 @@ function resize() {
 }
 
 const loader = new THREE.TextureLoader();
-const size = Math.max(canvas.clientWidth, canvas.clientHeight) * Math.min(devicePixelRatio || 1, MAX_RATIO) > 1200 ? "4k" : "2k";
+// 4K takes four times the memory and download of 2K: only for large canvases on machines that can afford it
+const strong = (navigator.deviceMemory ?? 8) >= 8 && (navigator.hardwareConcurrency ?? 4) >= 8 && !navigator.connection?.saveData;
+const size = strong && Math.max(canvas.clientWidth, canvas.clientHeight) * Math.min(devicePixelRatio || 1, MAX_RATIO) > 1200 ? "4k" : "2k";
 const texture = name => loader.loadAsync(`planet/${name}-${size}.webp`).then(t => {
   t.colorSpace = name === "albedo" ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());

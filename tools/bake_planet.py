@@ -2,13 +2,15 @@
 
 Usage: python3 tools/bake_planet.py [width]   (default 4096, writes planet/*.webp at width and width/2)
 """
+import multiprocessing
+import os
 import sys
 import numpy as np
 from PIL import Image
 
 W = int(sys.argv[1]) if len(sys.argv) > 1 else 4096
 H = W // 2
-SEA = 0.02
+SEA = -0.2  # mostly dry land: water only fills the deepest basins and the rivers
 
 GRADS = np.array([[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],[1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],[0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]], np.float32)
 
@@ -76,40 +78,44 @@ def bake_rows(y0, y1):
     warp = np.stack([fbm(p * 1.4 + 3.1 * k, 4, 10 + k) for k in range(3)], -1)
     q = p + 0.45 * warp
     h = fbm(q * 1.15, 11, 1)
-    land = smooth(SEA, SEA + 0.01, h)
-    mount = smooth(0.5, 0.85, ridged(q * 3.6, 7, 2)) * smooth(SEA + 0.02, SEA + 0.2, h)
-    elev = h + 0.25 * mount
+    lowland = smooth(SEA + 0.3, SEA + 0.12, h)
+    course = np.abs(fbm(p * 2.6 + 0.35 * warp + 0.05 * fbm(p * 30, 3, 21)[..., None], 6, 20, gain=0.42))
+    river = smooth(0.011, 0.005, course / (0.25 + lowland)) * lowland
+    land = smooth(SEA, SEA + 0.01, h) * (1 - river)
+    mount = smooth(0.5, 0.85, ridged(q * 3.6, 7, 2)) * smooth(SEA + 0.1, SEA + 0.35, h)
+    elev = h + 0.25 * mount + 0.05 * fbm(p * 40, 6, 6)
     absl = np.abs(lat) / (np.pi / 2)
-    moist = fbm(p * 2.2 + 5.0, 6, 3) + 0.25 * (1 - smooth(0.0, 0.12, h - SEA))
-    temp = 1 - 1.15 * absl - 0.9 * np.maximum(elev - SEA - 0.12, 0) + 0.1 * fbm(p * 3 + 1.0, 4, 4)
-    mottle = fbm(p * 48, 5, 5)
+    temp = 1 - 0.9 * absl - 0.5 * np.maximum(elev - 0.1, 0) + 0.12 * fbm(p * 3 + 1.0, 6, 4)
+    mottle = fbm(p * 48, 6, 5, gain=0.65)
 
-    deep, shallow = C(0.006, 0.026, 0.07), C(0.02, 0.13, 0.18)
-    ocean = mix(deep, shallow, smooth(-0.16, 0.0, h - SEA))
-    desert, steppe, grass, forest = C(0.60, 0.47, 0.31), C(0.42, 0.37, 0.23), C(0.19, 0.26, 0.11), C(0.06, 0.13, 0.06)
-    tundra, rock, snow = C(0.34, 0.33, 0.29), C(0.29, 0.26, 0.23), C(0.90, 0.93, 0.96)
-    dry = mix(desert, steppe, smooth(-0.15, 0.05, moist))
-    wet = mix(grass, forest, smooth(0.05, 0.3, moist))
-    ground = mix(dry, wet, smooth(-0.05, 0.15, moist))
-    ground = mix(ground, tundra, smooth(0.35, 0.18, temp))
-    ground = mix(ground, rock, smooth(0.3, 0.75, mount))
-    ground = ground * (1 + 0.35 * mottle)[..., None]
+    # Rust plains broken by slate and chalk, with rare crimson, sulphur and teal growth
+    ocean = mix(C(0.003, 0.012, 0.016), C(0.012, 0.06, 0.068), smooth(-0.08, 0.0, h - SEA))
+    rust, umber, slate, chalk = C(0.25, 0.105, 0.04), C(0.10, 0.05, 0.026), C(0.07, 0.115, 0.13), C(0.36, 0.42, 0.42)
+    crimson, sulphur, teal, snow = C(0.24, 0.045, 0.035), C(0.29, 0.21, 0.04), C(0.03, 0.13, 0.115), C(0.72, 0.78, 0.80)
+    patch = lambda scale, seed: fbm(p * scale + 0.5 * warp, 9, seed, gain=0.6)
+    mineral = patch(3.2, 3)
+    ground = mix(rust, umber, smooth(-0.15, 0.25, patch(5.0, 7)))
+    ground = mix(ground, slate, smooth(-0.02, 0.08, mineral))
+    ground = mix(ground, chalk, smooth(0.16, 0.36, mineral + 0.3 * mottle) * 0.75)
+    for tint, seed in ((crimson, 31), (sulphur, 32), (teal, 33)):
+        ground = mix(ground, tint, smooth(0.26, 0.46, patch(6.5, seed) + 0.2 * mottle) * 0.7)
+    ground = ground * np.clip(1 + 1.2 * mottle, 0.25, 2)[..., None]
     albedo = mix(ocean, ground, land)
-    albedo = mix(albedo, snow, smooth(0.14, 0.04, temp + 0.04 * mottle))
+    albedo = mix(albedo, snow, smooth(0.14, 0.04, temp + 0.08 * mottle))
 
     band = 0.55 + 0.45 * np.cos(absl * np.pi * 3.2)
     cw = np.stack([fbm(p * 2.0 + 7.7 * k, 5, 40 + k) for k in range(3)], -1)
     cq = p + 0.6 * cw
     cq = cq * np.array([1, 2.4, 1], np.float32)
     c = fbm(cq * 2.6, 9, 50, gain=0.55)
-    clouds = smooth(-0.07, 0.34, c + 0.14 * (band - 0.55)) * (0.55 + 0.45 * smooth(-0.2, 0.3, fbm(p * 9, 4, 60)))
+    clouds = 0.7 * smooth(0.08, 0.45, c + 0.14 * (band - 0.55)) * (0.55 + 0.45 * smooth(-0.2, 0.3, fbm(p * 9, 4, 60)))
 
-    coast = smooth(0.09, 0.0, h - SEA) * land
+    coast = np.maximum(smooth(0.09, 0.0, h - SEA), smooth(0.05, 0.01, course) * lowland) * land
     cluster = smooth(0.18, 0.38, fbm(p * 22, 5, 70))
     spark = np.clip(noise(p * 420, 80) * 2.2, 0, 1) ** 3
     lights = np.clip(coast * cluster * spark * smooth(0.15, 0.4, temp) * 3.0, 0, 1)
 
-    height = np.clip((elev - SEA) / 0.5, 0, 1) * land
+    height = np.clip((elev - SEA) / 0.8, 0, 1) * land
     return albedo, np.stack([height, 1 - land, lights], -1), clouds
 
 def to8(a):
@@ -117,9 +123,13 @@ def to8(a):
 
 albedo = np.zeros((H, W, 3), np.uint8); surface = np.zeros((H, W, 3), np.uint8); clouds = np.zeros((H, W), np.uint8)
 step = 64
+def bake_strip(y):
+    return bake_rows(y, min(H, y + step))
 land_px = 0
-for y in range(0, H, step):
-    a, s, c = bake_rows(y, min(H, y + step))
+rows = range(0, H, step)
+# fork: the workers must not run this script again; half the cores leaves the machine usable
+pool = multiprocessing.get_context("fork").Pool(max(1, os.cpu_count() // 2))
+for y, (a, s, c) in zip(rows, pool.imap(bake_strip, rows)):
     albedo[y:y + step] = to8(a ** (1 / 2.2))
     surface[y:y + step] = to8(s)
     clouds[y:y + step] = to8(c)
@@ -153,4 +163,4 @@ for name, arr in (("albedo", albedo), ("surface", surface)):
         size = "4k" if w == 4096 else "2k" if w == 2048 else str(w)
         # resize channel by channel: Pillow premultiplies RGBA, which would wipe the normals under zero alpha
         out = img if w == W else Image.merge(img.mode, [band.resize((w, w // 2), Image.LANCZOS) for band in img.split()])
-        out.save(f"planet/{name}-{size}.webp", quality=88 if name == "albedo" else 84, alpha_quality=90, method=6, exact=True)  # exact: keep RGB under transparent texels, the normals live there
+        out.save(f"planet/{name}-{size}.webp", quality=72, alpha_quality=90, method=6, exact=True)  # exact: keep RGB under transparent texels, the normals live there
