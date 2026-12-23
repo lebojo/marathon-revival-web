@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marathon Anniversary · le remake fan de la trilogie Marathon dans Godot</title>
-<meta name="description" data-i18n-attr="content:meta.description" content="Marathon (Bungie, 1994) reconstruit niveau par niveau dans Godot, en rendu Classic ou Remastered. Projet de fan gratuit, bientôt sur itch.io.">
+<meta name="description" data-i18n-attr="content:meta.description" content="Marathon (Bungie, 1994) reconstruit niveau par niveau dans Godot, en rendu Classic ou Remastered. Projet de fan gratuit, bientôt disponible.">
 <link rel="canonical" href="https://lebojo.github.io/marathon-revival-web/">
 <link rel="alternate" hreflang="fr" href="https://lebojo.github.io/marathon-revival-web/?lang=fr">
 <link rel="alternate" hreflang="en" href="https://lebojo.github.io/marathon-revival-web/?lang=en">
@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="Marathon Anniversary">
 <meta property="og:url" content="https://lebojo.github.io/marathon-revival-web/">
 <meta property="og:title" data-i18n-attr="content:meta.title" content="Marathon Anniversary · le remake fan de la trilogie Marathon dans Godot">
-<meta property="og:description" data-i18n-attr="content:meta.description" content="Marathon (Bungie, 1994) reconstruit niveau par niveau dans Godot, en rendu Classic ou Remastered. Projet de fan gratuit, bientôt sur itch.io.">
+<meta property="og:description" data-i18n-attr="content:meta.description" content="Marathon (Bungie, 1994) reconstruit niveau par niveau dans Godot, en rendu Classic ou Remastered. Projet de fan gratuit, bientôt disponible.">
 <meta property="og:image" content="https://lebojo.github.io/marathon-revival-web/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -29,7 +29,7 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="i18n.json" as="fetch" crossorigin>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Marathon Anniversary", "url": "https://lebojo.github.io/marathon-revival-web/", "description": "Marathon (Bungie, 1994) rebuilt level by level in Godot, with a Classic or Remastered renderer. A free fan project, coming soon to itch.io.", "genre": ["First-person shooter", "Science fiction"], "gamePlatform": ["macOS", "Windows", "iOS", "Android"], "operatingSystem": "macOS, Windows, iOS, Android", "applicationCategory": "Game", "inLanguage": ["fr", "en", "es", "de"], "isAccessibleForFree": true, "image": "https://lebojo.github.io/marathon-revival-web/og.png", "isBasedOn": {"@type": "VideoGame", "name": "Marathon", "datePublished": "1994", "publisher": {"@type": "Organization", "name": "Bungie"}}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Marathon Anniversary", "url": "https://lebojo.github.io/marathon-revival-web/", "description": "Marathon (Bungie, 1994) rebuilt level by level in Godot, with a Classic or Remastered renderer. A free fan project, coming soon.", "genre": ["First-person shooter", "Science fiction"], "gamePlatform": ["macOS", "Windows", "iOS", "Android"], "operatingSystem": "macOS, Windows, iOS, Android", "applicationCategory": "Game", "inLanguage": ["fr", "en", "es", "de"], "isAccessibleForFree": true, "image": "https://lebojo.github.io/marathon-revival-web/og.png", "isBasedOn": {"@type": "VideoGame", "name": "Marathon", "datePublished": "1994", "publisher": {"@type": "Organization", "name": "Bungie"}}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -50,6 +50,7 @@
     --mono: "IBM Plex Mono", ui-monospace, monospace;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
     --bar: 64px;
+    --spine: clamp(168px, 15vw, 232px);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--ink); color: var(--text); scrollbar-color: var(--green) var(--ink); scroll-behavior: smooth; }
@@ -59,18 +60,18 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   .label { font: 500 12px/16px var(--mono); }
-  .kbd { display: inline-grid; place-items: center; min-width: 32px; height: 20px; padding: 0 8px; border: 1px solid currentColor; font: 500 12px/1 var(--mono); }
-  @media (hover: none) and (pointer: coarse) { .kbd { display: none; } }
 
   /* Top bar */
-  .bar { position: sticky; top: 0; z-index: 20; height: var(--bar); display: grid; grid-template-columns: var(--bar) auto 1fr auto auto; align-items: stretch; background: rgba(2, 6, 5, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hair); }
+  .bar { position: sticky; top: 0; z-index: 20; height: var(--bar); display: grid; grid-template-columns: var(--bar) auto 1fr auto var(--spine); align-items: stretch; background: rgba(2, 6, 5, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hair); }
   .mark { display: grid; place-items: center; color: var(--green); border-right: 1px solid var(--hair); }
   .name { display: flex; align-items: center; padding: 0 24px; border-right: 1px solid var(--hair); color: var(--text); }
   .nav { display: flex; align-items: stretch; }
-  .nav a, .nav button { display: flex; align-items: center; gap: 8px; padding: 0 20px; color: var(--text-2); transition: color 160ms var(--ease), background-color 160ms var(--ease); }
-  .nav a:hover, .nav button:hover { color: var(--green); background: var(--panel); }
-  .itch { display: flex; align-items: center; gap: 12px; padding: 0 24px; color: var(--text-2); border-left: 1px solid var(--hair); }
-  .itch i { width: 8px; height: 8px; background: var(--green); }
+  .nav a { display: flex; align-items: center; gap: 8px; padding: 0 20px; color: var(--text-2); transition: color 160ms var(--ease), background-color 160ms var(--ease); }
+  .nav a:hover { color: var(--green); background: var(--panel); }
+  /* Same width as the MARATHON column below, so the two line up */
+  .itch { display: grid; place-items: center; background: var(--green); color: var(--green-deep); transition: background-color 160ms var(--ease); }
+  .itch:hover { background: var(--text); }
+  .itch:focus-visible { outline-color: var(--green-deep); outline-offset: -6px; }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .lang { position: relative; display: flex; align-items: stretch; border-left: 1px solid var(--hair); }
@@ -80,7 +81,7 @@
   .lang::after { content: ""; position: absolute; right: 24px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); color: var(--text-2); pointer-events: none; }
 
   /* Hero */
-  .hero { display: grid; grid-template-columns: 1fr clamp(168px, 15vw, 232px); height: calc(100svh - var(--bar)); min-height: 620px; border-bottom: 1px solid var(--hair); }
+  .hero { display: grid; grid-template-columns: 1fr var(--spine); height: calc(100svh - var(--bar)); min-height: 620px; border-bottom: 1px solid var(--hair); }
   .stage { position: relative; min-height: 0; }
   .scope { position: absolute; inset: 0; overflow: hidden; background: #000; }
   .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
@@ -97,16 +98,20 @@
   .card h1 { font: 800 clamp(min(40px, 10vw), 4.4vw, 64px)/0.9 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em; }
   .card h1:lang(es) { font-size: min(48px, 7.6vw); }
   .card p { margin-top: 20px; font: 500 15px/24px var(--mono); max-width: 46ch; }
-  .card-foot { display: grid; grid-template-columns: 1fr auto; background: var(--ink); color: var(--text); }
+  .card-foot { background: var(--ink); color: var(--text); }
   .card-foot > span { display: flex; align-items: center; gap: 12px; padding: 0 28px; height: 56px; }
-  .card-foot button { display: flex; align-items: center; gap: 12px; padding: 0 28px; height: 56px; background: var(--raised); color: var(--green); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
-  .card-foot button:hover { background: var(--green); color: var(--green-deep); }
 
-  .spine { position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; padding: 24px 0; border-left: 1px solid var(--hair); background: var(--ink); color: var(--green); overflow: hidden; }
+  .spine { position: relative; display: grid; justify-items: center; padding: 24px 0 80px; border-left: 1px solid var(--hair); background: var(--ink); color: var(--green); overflow: hidden; }
+  /* Fixed in the corner: foot of the MARATHON column on the hero, then follows the scroll. Its position is inline because Classic has no stylesheet */
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; width: var(--spine); height: 56px; background: var(--raised); box-shadow: 0 0 0 1px var(--ink); }
+  .toggle button { color: var(--text); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+  .toggle button:hover { color: var(--green); }
+  .toggle button:disabled { background: var(--text); color: var(--green-deep); cursor: default; }
+  .toggle button:focus-visible { outline-offset: -6px; }
+
   .spine-body { display: flex; gap: 16px; align-items: center; min-height: 0; padding: 24px 0; }
   .wordmark { writing-mode: vertical-rl; font: 900 clamp(64px, min(11vw, calc((100svh - 254px) / 4.2)), 168px)/0.8 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap; }
   .spine-meta { writing-mode: vertical-rl; color: var(--text-2); display: flex; gap: 24px; }
-  .spine-foot { color: var(--text-2); text-align: center; }
 
   /* Facts */
   .facts { padding: 16px clamp(20px, 3vw, 40px); color: var(--text-2); border-bottom: 1px solid var(--hair); font-size: 13px; line-height: 20px; }
@@ -146,8 +151,9 @@
   .tag { padding: 8px 12px; border: 1px solid var(--hair); color: var(--muted); white-space: nowrap; }
   .tag.on { background: var(--green); border-color: var(--green); color: var(--green-deep); }
 
-  .end { background: var(--green); color: var(--green-deep); padding: clamp(64px, 8vw, 112px) clamp(20px, 3vw, 40px) 32px; }
-  .end h2 { font: 900 clamp(min(56px, 14vw), 12.5vw, 232px)/0.82 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.035em; }
+  .end { background: var(--green); color: var(--green-deep); padding: clamp(64px, 8vw, 112px) clamp(20px, 3vw, 40px) 80px; }
+  .end h2 { font: 900 min(10.8vw, 232px)/0.82 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.035em; }
+  .end h2:lang(es) { font-size: 8.2vw; }
   .end-foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; margin-top: clamp(48px, 6vw, 96px); padding-top: 20px; border-top: 1px solid rgba(4, 17, 15, 0.3); }
   .end-foot p { max-width: 64ch; font-size: 13px; line-height: 20px; }
 
@@ -164,14 +170,14 @@
   @media (max-width: 960px) {
     .bar { grid-template-columns: var(--bar) 1fr auto; }
     .name { display: none; }
-    .nav { justify-content: flex-end; }
-    .nav button { padding: 0 16px; border-left: 1px solid var(--hair); }
     .lang select { padding: 0 36px 0 16px; }
     .lang::after { right: 16px; }
-    .nav a, .itch { display: none; }
+    .nav { display: none; }
+    .lang { justify-self: end; }
+    .itch { padding: 0 16px; }
     .hero { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 0; }
     .spine { order: -1; grid-template-rows: auto; padding: 20px 20px 0; border-left: 0; justify-items: start; }
-    .spine-meta, .spine-foot { display: none; }
+    .spine-meta { display: none; }
     .spine-body { padding: 0; }
     .wordmark { writing-mode: horizontal-tb; font-size: 20vw; line-height: 0.82; }
     .stage { display: flex; flex-direction: column; }
@@ -201,10 +207,10 @@
     <nav class="nav label" data-i18n-attr="aria-label:nav.sections" aria-label="Sections">
       <a href="#arrival">Arrival</a>
       <a href="#trilogie" data-i18n="nav.trilogy">Trilogie</a>
-      <button type="button" data-mode="classic">Classic <span class="kbd">Tab</span></button>
     </nav>
-    <span class="itch label"><i aria-hidden="true"></i><span data-i18n="nav.itch">Itch.io · bientôt</span></span>
     <label class="lang label"><span class="sr" data-i18n="nav.lang">Langue</span><select data-lang><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
+    <!-- Point this at the itch.io page once it exists -->
+    <a class="itch label" href="#itch" data-i18n="nav.itch">Bientôt dispo</a>
   </header>
 
   <main id="top">
@@ -221,8 +227,7 @@
             <p class="reveal reveal-2" data-i18n="hero.lede">Un projet de fan qui reconstruit la trilogie Marathon de 1994 dans Godot, niveau par niveau. Arrival se joue déjà, du sas jusqu’au téléporteur.</p>
           </div>
           <div class="card-foot label">
-            <span data-i18n="hero.free">Gratuit sur itch.io</span>
-            <button type="button" data-mode="classic"><span data-i18n="hero.classic">Voir en Classic</span> <span class="kbd">Tab</span></button>
+            <span data-i18n="hero.free">Gratuit</span>
           </div>
         </div>
       </div>
@@ -231,11 +236,10 @@
           <span class="wordmark">Marathon</span>
           <span class="spine-meta label"><span>Anniversary</span><span data-i18n="spine.fan">Projet de fan</span><span>Godot 4.8</span></span>
         </div>
-        <span class="spine-foot label">1994<br>2026</span>
       </div>
     </div>
 
-    <p class="facts" data-i18n="ticker">Arrival jouable / 253 secteurs / 23 ennemis / 12 hublots / 62 appliques / 2 rendus / Gratuit sur itch.io / Durandal et Infinity plus tard</p>
+    <p class="facts" data-i18n="ticker">Arrival jouable / 253 secteurs / 23 ennemis / 12 hublots / 62 appliques / 2 rendus / Gratuit / Durandal et Infinity plus tard</p>
 
     <section class="wrap">
       <div class="statement">
@@ -279,7 +283,7 @@
   </main>
 
   <footer class="end">
-    <h2 data-i18n="end.title">Bientôt sur itch.io</h2>
+    <h2 id="itch" data-i18n="end.title">Bientôt disponible</h2>
     <div class="end-foot">
       <p data-i18n="end.legal">Projet de fan gratuit, sans lien avec Bungie. Marathon est une marque de Bungie. Textures de remplacement TTEP v7 de Tim Vogel, ciel Updated Starscape.</p>
       <span class="label">Marathon Anniversary · 2026</span>
@@ -299,7 +303,6 @@
     <p><a href="#c-projet"><font color="#000080" data-i18n="classic.project">Le projet</font></a></p>
     <p><a href="#c-arrival"><font color="#000080">Arrival</font></a></p>
     <p><a href="#c-trilogie"><font color="#000080" data-i18n="classic.trilogy">La trilogie</font></a></p>
-    <p><button type="button" data-mode="remastered" data-i18n="classic.back">Passer en Remastered</button><br><font size="1" color="#333333" data-i18n="classic.orTab">(ou appuie sur Tab)</font></p>
     <p><font size="2" color="#333333" data-i18n="classic.lang">Langue :</font><br><select data-lang><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></p>
     <p><font size="4" color="#555555" data-i18n="classic.news">Quoi de neuf</font><br>
     <font size="1"><font color="#880000" data-i18n="classic.month">Déc 2026</font><br><font color="#000080" data-i18n="classic.newsItem">Site en ligne</font></font></p>
@@ -313,7 +316,7 @@
     <font size="7" face="Impact, Arial Narrow, sans-serif" color="#dddddd">MARATHON ANNIVERSARY</font>
     <p><font size="4" color="#ffffff" data-i18n="classic.tagline">Lu octet par octet depuis les fichiers de 1994<br>et reconstruit dans Godot</font></p>
     <hr width="40%" noshade size="2">
-    <p><font size="4" color="#7fff7f"><b data-i18n="classic.soon">*** BIENTÔT DISPONIBLE ***</b></font><br><font color="#ffffff" data-i18n="classic.free">[ Gratuit sur itch.io ]</font></p>
+    <p><font size="4" color="#7fff7f"><b data-i18n="classic.soon">*** BIENTÔT DISPONIBLE ***</b></font><br><font color="#ffffff" data-i18n="classic.free">[ Gratuit ]</font></p>
     <hr width="56%" noshade size="2">
     <p><font size="4" color="#ffffff"><span data-i18n="classic.created">Créé le 21 décembre 2026</span><br><span data-i18n="classic.counter">Vous êtes le visiteur numéro</span><br><tt>[0][0][0][0][0][0][0]</tt><br><font size="2" data-i18n="classic.counterBroken">(compteur en panne depuis 1997)</font></font></p>
     <hr width="40%" noshade size="2">
@@ -354,6 +357,10 @@
 </table>
 </div>
 
+<div class="toggle label" style="position: fixed; right: 0; bottom: 0; z-index: 30" role="group" data-i18n-attr="aria-label:toggle.title;title:toggle.title" aria-label="Changer de version (touche Tab)" title="Changer de version (touche Tab)">
+  <button type="button" style="min-height: 44px" data-mode="classic" aria-pressed="false">Classic</button><button type="button" style="min-height: 44px" data-mode="remastered" aria-pressed="true" disabled>Remastered</button>
+</div>
+
 <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="planet.js"></script>
 <script>
@@ -367,12 +374,19 @@ let site = "remastered";
 // Classic: the same planet as plain text in a <pre>, like an ASCII banner from 1996.
 const ascii = document.getElementById("ascii");
 const terrain = (lon, lat) => 0.5 + 0.25 * Math.sin(lon * 3 + Math.sin(lat * 5) * 1.6) + 0.15 * Math.sin(lon * 7 - lat * 4) + 0.1 * Math.sin(lat * 11 + lon);
-function drawAscii(spin) {
-  const cols = 56, rows = 26, chars = " .:-=+*#%@", L = [-0.6, -0.45, 0.66];
+function drawAscii(seconds) {
+  const cols = 66, rows = 26, radius = 21, spin = seconds * 0.035, chars = " .:-=+*#%@", L = [-0.6, -0.45, 0.66];
+  // The Marathon on the same tilted orbit as in planet.js: rock near the bow, keel shorter when seen end on
+  const angle = 4.15 + seconds * 0.03, ox = Math.cos(angle) * 1.3, oz = -Math.sin(angle) * 1.3;
+  const keel = "=".repeat(Math.round(5 * Math.abs(Math.sin(angle)))), bow = keel.slice(0, 1);
+  const inFront = oz > 0, ship = inFront ? ` ${keel}(@)${bow} ` : ` ${bow}(@)${keel} `;
+  const shipX = Math.round(cols / 2 + ox * 0.98 * radius - ship.length / 2), shipY = Math.floor(rows / 2 - (ox * 0.21 + oz * 0.33) * radius / 2);
   let out = "";
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
-      const dx = (x + 0.5 - cols / 2) / (rows * 0.9), dy = (y + 0.5 - rows / 2) / (rows * 0.45), d = dx * dx + dy * dy;
+      const dx = (x + 0.5 - cols / 2) / radius, dy = (y + 0.5 - rows / 2) / (radius / 2), d = dx * dx + dy * dy;
+      const hull = y === shipY && (inFront || d > 1) && ship[x - shipX];
+      if (hull) { out += `<font color="#ffffff">${hull}</font>`; continue; }
       let b = 0;
       if (d <= 1) {
         const dz = Math.sqrt(1 - d);
@@ -383,7 +397,7 @@ function drawAscii(spin) {
     }
     out += "\n";
   }
-  ascii.textContent = out;
+  ascii.innerHTML = out;
 }
 
 // Translations live in i18n.json, one block per language. The HTML carries French so the page still reads without it.
@@ -434,6 +448,12 @@ function setSite(next) {
   style.disabled = isClassic;
   modern.hidden = isClassic;
   classic.hidden = !isClassic;
+  document.querySelectorAll("[data-mode]").forEach(button => {
+    button.disabled = button.dataset.mode === site;
+    button.setAttribute("aria-pressed", button.disabled);
+  });
+  // Phones zoom out to fit the whole Classic page, otherwise the fixed toggle lands off screen
+  document.querySelector('meta[name="viewport"]').content = isClassic && screen.width < 700 ? "width=700" : "width=device-width, initial-scale=1";
   // Era colors and zero margins live in body attributes, so the Classic page stays free of CSS
   document.querySelector('meta[name="color-scheme"]').content = isClassic ? "light" : "dark";
   const era = { bgColor: "#000000", text: "#ffffff", link: "#00ffff", vLink: "#00ff00", aLink: "#ff0011" };
@@ -446,9 +466,7 @@ function setSite(next) {
   scrollTo(0, 0);
   render(performance.now(), true);
 }
-document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
-  if (button.dataset.mode !== site) setSite(button.dataset.mode);
-}));
+document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => setSite(button.dataset.mode)));
 
 // Tab flips the whole site, like in the game. Only while nothing has focus, so keyboard navigation still works with Shift+Tab or once an element is focused.
 addEventListener("keydown", event => {
@@ -463,7 +481,7 @@ let lastAscii = 0;
 function render(now, force) {
   if (site !== "classic") return;
   // Classic redraws at 8 steps a second, like an old terminal
-  if (force || now - lastAscii > 125) { lastAscii = now; drawAscii((reduced ? 20 : now / 1000) * 0.035); }
+  if (force || now - lastAscii > 125) { lastAscii = now; drawAscii(reduced ? 20 : now / 1000); }
 }
 render(0, true);
 if (!reduced) {
